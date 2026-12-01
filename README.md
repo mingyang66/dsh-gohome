@@ -1,14 +1,15 @@
 # dsh-gohome 下班倒计时
 
-> 当前版本 **1.1.2** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
+> 当前版本 **1.1.3** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
 
-在 DeepSeek Harness 消息输入框下方的 dock 区域显示一行实时倒计时，按你设置的上下班时间计算（默认 09:00 上班、18:00 下班）。
+在 DeepSeek Harness 消息输入框下方的 dock 区域显示一行实时倒计时，按你设置的工作时段计算（默认 `09:00–11:30` + `13:00–18:00`，可增减时段，也可按周几单独设置）。
 
 - **上班时间之前**：`距离上班 HH:MM:SS`
-- **工作时段内**：`距离下班 HH:MM:SS`，附今日进度条与百分比；最后 30 分钟标签变为 `即将下班`、进度条转为警示色
+- **工作时段内**：`距离下班 HH:MM:SS`，附今日进度条与百分比；进入提前提醒区间后标签变为 `即将下班`
+- **时段之间（午休）**：`午休 HH:MM:SS`，倒计时到下一段上班时间，进度条继续累计
 - **到点提醒**：提前 N 分钟（默认 30，设置页可改 0–120）与最后 5 分钟各脉冲一次
 - **下班之后**：`加班 +HH:MM:SS`；刚过下班时间的一分钟里先显示 `该下班了`
-- **周六、周日**：`周末休息 周一 <上班时间>`
+- **休息日**：周六/周日默认显示 `周末休息 周一 <上班时间>`；也可给某一天设成休息或改成上班
 
 进度条只出现在工作时段内，其他状态只有倒计时文本。每秒刷新一次，只读取本机时钟，不发送任何数据。
 
@@ -24,25 +25,31 @@
 
 ## 修改上下班时间
 
-唯一入口是设置页：`设置 → 计时配置`。可改上下班时间与提前提醒分钟数、恢复默认，并显示当前状态预览；未改动时「保存」为禁用态。
+唯一入口是设置页：`设置 → 计时配置`。页面是四张卡片：
 
-倒计时行本身只做展示，不可点击编辑。
+1. **今日预览**：当前状态、大字倒计时、进度条，改完设置保存后立刻能对照
+2. **工作时段**：默认两段 `09:00 → 11:30` 与 `13:00 → 18:00`；点卡片底部的「+ 添加时段」可继续添加（最多 4 段），段与段之间自动按午休处理
+3. **例外**：给某一天单独设时间（例如周五 `09:00 → 17:00`），或把「休息」开关打开；周末默认休息，添加周六/周日并填时间即可改成上班
+4. **提前提醒**：0–120 分钟，0 表示关闭
+
+保存后立即生效；未改动时「保存」为禁用态。倒计时行本身只做展示，不可点击编辑。
 
 规则与限制：
 
-- 默认 `09:00`–`18:00`；`End` 必须晚于 `Start`，否则就地提示「结束时间需晚于开始时间」且不保存。
-- 保存后立即生效，无需刷新；主会话、右侧栏、设置页三处同步更新。
-- 记录在浏览器 `localStorage`（键 `dsh-gohome:work-hours`；改名前的 `dsh-timer:work-hours` 会在首次读取时自动迁移过来），**按浏览器保存**：换浏览器、换机器或清站点数据会回到默认值。
-- 设置页导航项没有自定义图标，宿主会给它一个通用图标。
+- 时段必须「开始早于结束」，段与段不能重叠；同一天只能有一条「按天调整」
+- 至少保留一个工作时段，否则保存会被拦下并提示
+- 保存后立即生效，无需刷新；主会话、右侧栏、设置页三处同步更新
+- 记录在浏览器 `localStorage`（键 `dsh-gohome:work-hours`；v1 的单段记录会自动迁移成一段，改名前的 `dsh-timer:work-hours` 也会自动迁移），**按浏览器保存**：换浏览器、换机器或清站点数据会回到默认值
+- 设置页导航项没有自定义图标，宿主会给它一个通用图标
 
 为什么不做成插件 Config：Client 半边拿不到 Host 的 Config/`cordis.patch.yml`，要走 Host RPC 或自建 HTTP 路由才能读配置，对这一个纯展示插件不划算。当前用 UI + localStorage 换取「改完即生效」。
 
 ## 已知限制
 
 - 仅按本地时区计算，不做跨时区换算。
-- 不识别法定节假日与调休，只按周一至周五判断工作日。
+- 不识别法定节假日与调休，只按周一至周五判断工作日；可以用「按天调整」手动把某天设成休息。
 - 提醒只是行内视觉脉冲，没有系统通知或声音；页面不在前台时看不到。
-- 目前只支持单一工作时段，午休拆分（上午/下午两段）还在计划中。
+- 一天最多 4 个时段，且每段不跨午夜（`23:59` 为上限）。
 - 设置按浏览器保存（localStorage），不同浏览器/设备互不同步；写存储失败时会提示「未能写入浏览器存储，仅本次有效」，不会谎报已保存。
 - 关闭插件后该行消失，不影响会话数据。
 
@@ -52,18 +59,19 @@
 | --- | --- |
 | `cordis.patch.yml` | 插入 `dsh-gohome` 插件行 |
 | `index.js` | Host 半边（无逻辑） |
-| `client.js` | 倒计时 UI、提醒与加班状态机、locale 注册 |
+| `client.js` | 倒计时 UI、时段/按天状态机、提醒与加班、locale 注册 |
 | `locale/en.json`, `locale/zh.json` | 插件管理器标题与描述 |
 | `icon.svg` | 插件图标 |
 | `CHANGELOG.md` | 版本变化 |
 | `docs/PUBLISHING.md` | 发布、收录、排错手册 |
 | `test/contract.test.mjs` | 包契约测试（7 项） |
+| `test/logic.test.mjs` | 时段/按天/提醒逻辑测试（13 项） |
 
 ## English
 
-`dsh-gohome` shows a live workday countdown below the message composer: time left, today's progress, an ahead-reminder pulse N minutes before the end (30 by default) plus a final 5-minute pulse, an overtime timer (`+HH:MM:SS`) after the workday ends, and a weekend label. Open the Settings entry (「计时配置」 / "Timer settings") to save the hours, adjust the reminder (0-120 minutes), or reset to defaults. Settings live in `localStorage`; the plugin has no dependencies, no build step, and makes no network requests.
+`dsh-gohome` shows a live workday countdown below the message composer. A workday can be split into several windows (for example 09:00-11:30 and 13:00-18:00) and any weekday can have its own hours or be marked as a rest day. The row shows the time left, today's progress across the windows, a break countdown between windows, an ahead-reminder pulse N minutes before the end (30 by default) plus a final 5-minute pulse, and an overtime timer (`+HH:MM:SS`) after the last window ends. Open the Settings entry (「计时配置」 / "Timer settings") to edit windows, per-day overrides and the reminder, or reset to defaults. Settings live in `localStorage`; the plugin has no dependencies, no build step, and makes no network requests.
 
-Current release: **1.1.2** — see [CHANGELOG](CHANGELOG.md).
+Current release: **1.1.3** — see [CHANGELOG](CHANGELOG.md).
 
 ### Install
 
