@@ -138,7 +138,7 @@ test('draft round-trips windows, overrides and the reminder', () => {
   assert.equal(restored.remindMinutes, 15);
 });
 
-test('apply registers the dock row and the settings page', () => {
+test('apply registers the dock row, the settings page and the dock popover', () => {
   const registrations = [];
   const ctx = {
     get: () => undefined,
@@ -152,12 +152,15 @@ test('apply registers the dock row and the settings page', () => {
     },
   };
   api.apply(ctx);
-  assert.equal(registrations.length, 2);
-  assert.deepEqual(registrations.map((item) => item.options.id), ['dsh-gohome', 'dsh-gohome']);
-  assert.equal(registrations[0].options.name, 'conversation.composer.dock');
+  assert.equal(registrations.length, 3);
+  assert.deepEqual(
+    registrations.map((item) => item.options.name),
+    ['conversation.composer.dock', 'settings.section', 'shell.overlay'],
+  );
   assert.equal(registrations[0].options.order, 999);
-  assert.equal(registrations[1].options.name, 'settings.section');
   assert.equal(registrations[1].options.order, 25);
+  assert.equal(registrations[2].options.id, 'dsh-gohome-dock-popover');
+  assert.equal(registrations[2].options.order, 500);
   // Labels are re-read on every projection; they must not throw before locale mounts.
   const dockLabel = registrations[0].options.label();
   const settingsLabel = registrations[1].options.label();
@@ -176,5 +179,12 @@ test('locale dictionaries register once, once the service arrives', () => {
   };
   ensureDictionaries(locale);
   ensureDictionaries(locale);
-  assert.deepEqual(calls, ['dsh-gohome:en', 'dsh-gohome:zh']);
+  assert.deepEqual(calls, [
+    'dsh-gohome:zh', 'dsh-gohome:zh-CN', 'dsh-gohome:en', 'dsh-gohome:en-US',
+  ]);
+});
+
+test('both dictionaries carry exactly the same keys', () => {
+  const { DICTS } = api.__test;
+  assert.deepEqual(Object.keys(DICTS.zh).sort(), Object.keys(DICTS.en).sort());
 });

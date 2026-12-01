@@ -61,6 +61,10 @@ window.__ModuleLoader__.load({
         workDay: 'Working',
         day0: 'Sun', day1: 'Mon', day2: 'Tue', day3: 'Wed', day4: 'Thu', day5: 'Fri', day6: 'Sat',
         remindHint: '0 turns reminders off. A last pulse fires 5 minutes before the end.',
+        windowsLabel: 'Windows',
+        breakLabel: 'Break',
+        hoursWord: 'h',
+        totalWork: 'Workload',
         resetButton: 'Reset to defaults',
         saved: 'Saved',
         reset: 'Defaults restored',
@@ -107,6 +111,10 @@ window.__ModuleLoader__.load({
         workDay: '上班',
         day0: '周日', day1: '周一', day2: '周二', day3: '周三', day4: '周四', day5: '周五', day6: '周六',
         remindHint: '0 表示关闭；最后 5 分钟还会再提醒一次。',
+        windowsLabel: '时段',
+        breakLabel: '午休',
+        hoursWord: '小时',
+        totalWork: '工时',
         resetButton: '恢复默认',
         saved: '已保存',
         reset: '已恢复默认',
@@ -118,13 +126,19 @@ window.__ModuleLoader__.load({
 
     /** English is the baseline vocabulary, so a missing locale service stays readable. */
     /**
-     * Until the locale service exists, follow the browser language instead of
-     * always falling back to English (the module can load before `locale` mounts).
+     * Until the locale service exists, follow the host page's own language
+     * (the app sets <html lang>) before the browser preference, so the plugin
+     * never disagrees with the surrounding UI.
      */
     const FALLBACK = (function () {
       try {
-        const language = (typeof navigator !== 'undefined' && navigator.language) || '';
-        return /^zh/i.test(language) ? DICTS.zh : DICTS.en;
+        const htmlLang = (typeof document !== 'undefined' && document.documentElement
+          && document.documentElement.lang) || '';
+        const navLang = (typeof navigator !== 'undefined' && navigator.language) || '';
+        const language = htmlLang || navLang;
+        if (/^zh/i.test(language)) return DICTS.zh;
+        if (language) return DICTS.en;
+        return DICTS.zh;
       } catch (error) {
         return DICTS.en;
       }
@@ -140,12 +154,19 @@ window.__ModuleLoader__.load({
     function ensureDictionaries(locale) {
       if (dictionariesReady || !locale || typeof locale.register !== 'function') return;
       try {
-        locale.register(NS, 'en', DICTS.en);
-        locale.register(NS, 'zh', DICTS.zh);
-      } catch (error) {
-        // A previous generation of this module already owns the namespace.
+        // Register the plain ids and their regional aliases: a host that reports
+        // `zh-CN`/`en-US` must resolve our namespace too.
+        for (const id of ['zh', 'zh-CN', 'en', 'en-US']) {
+          const dict = /^zh/i.test(id) ? DICTS.zh : DICTS.en;
+          try {
+            locale.register(NS, id, dict);
+          } catch (error) {
+            // That id may already be owned by an earlier generation.
+          }
+        }
+      } finally {
+        dictionariesReady = true;
       }
-      dictionariesReady = true;
     }
 
     const CSS = [
@@ -154,17 +175,15 @@ window.__ModuleLoader__.load({
       'line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));',
       'color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary));',
       'font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}',
+      '.dsh-gohome__row{display:flex;align-items:center;gap:8px;min-width:0;padding:0;border:0;',
+      'background:none;font:inherit;color:inherit;cursor:pointer;border-radius:6px}',
+      '.dsh-gohome__row:hover .dsh-gohome__label{color:var(--dsw-alias-label-primary)}',
+      '.dsh-gohome__row:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
       '.dsh-gohome__label{flex:0 0 auto;overflow:hidden;text-overflow:ellipsis}',
       '.dsh-gohome__value{flex:0 0 auto;font-weight:600;color:var(--dsw-alias-label-primary)}',
-      '.dsh-gohome__meter{flex:0 1 72px;min-width:32px;height:4px;border-radius:999px;overflow:hidden;margin-left:6px;',
-      'background:var(--dsw-alias-border-l3,var(--dsw-alias-border-l1))}',
-      '.dsh-gohome__fill{display:block;height:100%;border-radius:999px;transition:width .4s linear}',
-      '.dsh-gohome__pct{flex:0 0 auto;margin-left:2px;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
       '.dsh-gohome--flash .dsh-gohome__value{animation:dsh-gohome-pulse .7s ease-in-out 5}',
       '@keyframes dsh-gohome-pulse{0%,100%{opacity:1}50%{opacity:.3}}',
       '@media (prefers-reduced-motion:reduce){.dsh-gohome--flash .dsh-gohome__value{animation:none;text-decoration:underline}}',
-      '@media (max-width:640px){.dsh-gohome__pct{display:none}}',
-      '@media (max-width:480px){.dsh-gohome__meter{display:none}}',
       '.dsh-gohome-page{display:flex;flex-direction:column;gap:14px;max-width:600px;padding:4px 0 16px;',
       'font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}',
       '.dsh-gohome-page__title{margin:0;font-size:16px;line-height:24px;font-weight:500;',
@@ -183,6 +202,7 @@ window.__ModuleLoader__.load({
       'background:var(--dsw-alias-border-l3,var(--dsw-alias-border-l1))}',
       '.dsh-gohome-meter__fill{display:block;height:100%;border-radius:999px;',
       'background:var(--dsw-alias-brand-primary);transition:width .4s linear}',
+      '.dsh-gohome-meter--inline{flex:1 1 auto;min-width:56px;margin:0 2px}',
       '.dsh-gohome-row{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}',
       '.dsh-gohome-row__arrow{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
       '.dsh-gohome-time{box-sizing:border-box;width:104px;height:32px;padding:0 8px;border-radius:8px;font:inherit;',
@@ -234,6 +254,20 @@ window.__ModuleLoader__.load({
       '.dsh-gohome-hint{margin:0;font-size:12px;line-height:18px;',
       'color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
       '@media (max-width:520px){.dsh-gohome-time{width:96px}.dsh-gohome-card{padding:12px}}',
+      '.dsh-gohome-pop{position:fixed;pointer-events:auto;min-width:236px;max-width:320px;padding:12px 14px;',
+      'border-radius:12px;background:var(--dsw-alias-bg-layer-1);',
+      'border:0.5px solid var(--dsw-alias-border-l2);',
+      'box-shadow:0 8px 24px rgba(0,0,0,.12);color:var(--dsw-alias-label-secondary);',
+      'font-size:12px;line-height:18px;display:flex;flex-direction:column;gap:8px;font-variant-numeric:tabular-nums}',
+      '.dsh-gohome-pop__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}',
+      '.dsh-gohome-pop__label{color:var(--dsw-alias-label-secondary)}',
+      '.dsh-gohome-pop__value{font-size:18px;line-height:26px;font-weight:600;',
+      'color:var(--dsw-alias-label-primary)}',
+      '.dsh-gohome-pop__divider{height:1px;margin:0 -14px;border:0;',
+      'background:var(--dsw-alias-border-l2)}',
+      '.dsh-gohome-pop__row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}',
+      '.dsh-gohome-pop__k{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
+      '.dsh-gohome-pop__v{color:var(--dsw-alias-label-primary)}',
     ].join('');
 
     function pad2(value) {
@@ -377,6 +411,35 @@ window.__ModuleLoader__.load({
       listeners.forEach(function (notify) { notify(sharedSchedule); });
     }
 
+    /**
+     * The dock row opens a small panel rendered by the frame-wide overlay slot,
+     * so the popover escapes the composer's stacking and overflow context.
+     */
+    const popoverListeners = new Set();
+    let popoverState = { open: false, rect: null };
+
+    function setPopover(next) {
+      popoverState = next;
+      popoverListeners.forEach(function (notify) { notify(popoverState); });
+    }
+
+    function togglePopover(rect) {
+      setPopover(popoverState.open ? { open: false, rect: null } : { open: true, rect });
+    }
+
+    function subscribePopover(notify) {
+      popoverListeners.add(notify);
+      return function () { popoverListeners.delete(notify); };
+    }
+
+    function usePopover() {
+      const [state, setLocal] = React.useState(popoverState);
+      React.useEffect(function () {
+        return subscribePopover(function (next) { setLocal(next); });
+      }, []);
+      return state;
+    }
+
     function useSchedule() {
       const [schedule, setLocal] = React.useState(getSchedule);
       React.useEffect(function () {
@@ -492,6 +555,8 @@ window.__ModuleLoader__.load({
       const t = props.t;
       const schedule = useSchedule();
       const now = useNow(1000);
+      const pop = usePopover();
+      const rowRef = React.useRef(null);
       const [flashUntil, setFlashUntil] = React.useState(0);
       const previous = React.useRef(null);
 
@@ -521,19 +586,114 @@ window.__ModuleLoader__.load({
 
       return h(React.Fragment, null,
         h('style', null, CSS),
+        h('div', { className: 'dsh-gohome' + (flashing ? ' dsh-gohome--flash' : '') },
+          h('button', {
+            type: 'button',
+            ref: rowRef,
+            className: 'dsh-gohome__row',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': pop.open ? 'true' : 'false',
+            title,
+            onClick: function () {
+              const node = rowRef.current;
+              togglePopover(node ? node.getBoundingClientRect() : null);
+            },
+          },
+            h('span', { className: 'dsh-gohome__label' }, state.label),
+            h('span', { className: 'dsh-gohome__value' }, state.value),
+          ),
+        ),
+      );
+    }
+
+    /** Upward panel anchored to the dock row; rendered by the frame-wide overlay slot. */
+    function DockPopover(props) {
+      const t = props.t;
+      const schedule = useSchedule();
+      const now = useNow(1000);
+      const pop = usePopover();
+
+      React.useEffect(function () {
+        if (!pop.open) return undefined;
+        function close() { setPopover({ open: false, rect: null }); }
+        function onPointerDown(event) {
+          const target = event.target;
+          if (target && target.closest
+            && (target.closest('.dsh-gohome-pop') || target.closest('.dsh-gohome__row'))) return;
+          close();
+        }
+        function onKey(event) {
+          if (event.key === 'Escape') close();
+        }
+        document.addEventListener('mousedown', onPointerDown, true);
+        document.addEventListener('keydown', onKey);
+        window.addEventListener('resize', close);
+        window.addEventListener('scroll', close, true);
+        return function () {
+          document.removeEventListener('mousedown', onPointerDown, true);
+          document.removeEventListener('keydown', onKey);
+          window.removeEventListener('resize', close);
+          window.removeEventListener('scroll', close, true);
+        };
+      }, [pop.open]);
+
+      if (!pop.open) return null;
+
+      const state = computeState(schedule, now, t);
+      const weekday = new Date(now).getDay();
+      const windows = scheduleForDay(schedule, weekday);
+      const totalMinutes = windows.reduce(function (sum, window) {
+        return sum + (toSeconds(window.end) - toSeconds(window.start)) / 60;
+      }, 0);
+      const breaks = [];
+      for (let i = 1; i < windows.length; i += 1) {
+        breaks.push(windows[i - 1].end + '–' + windows[i].start);
+      }
+      const workload = (totalMinutes / 60).toFixed(1).replace(/\.0$/, '') + ' ' + t('hoursWord');
+      const windowText = windows.length
+        ? windows.map(function (window) { return window.start + '–' + window.end; }).join(' · ')
+        : t('rest');
+      const rect = pop.rect;
+      const style = {
+        left: rect ? Math.round(rect.left + rect.width / 2) + 'px' : '50%',
+        bottom: rect ? Math.round(window.innerHeight - rect.top + 8) + 'px' : '96px',
+        transform: 'translateX(-50%)',
+      };
+
+      return h(React.Fragment, null,
+        h('style', null, CSS),
         h('div', {
-          className: 'dsh-gohome' + (flashing ? ' dsh-gohome--flash' : ''),
-          title,
+          className: 'dsh-gohome-pop',
+          role: 'dialog',
+          'aria-label': t('today') + ' ' + state.label,
+          style,
         },
-          h('span', { className: 'dsh-gohome__label' }, state.label),
-          h('span', { className: 'dsh-gohome__value' }, state.value),
-          state.showMeter ? h('span', { className: 'dsh-gohome__meter', 'aria-hidden': true },
-            h('span', {
-              className: 'dsh-gohome__fill',
-              style: { width: state.percent + '%', background: state.tone },
-            })) : null,
-          state.showMeter ? h('span', { className: 'dsh-gohome__pct' },
-            t('progress') + ' ' + state.percent + '%') : null,
+          h('div', { className: 'dsh-gohome-pop__head' },
+            h('span', { className: 'dsh-gohome-pop__label' }, state.label),
+            h('span', { className: 'dsh-gohome-pop__value' }, state.value),
+          ),
+          h('div', { className: 'dsh-gohome-pop__divider', 'aria-hidden': true }),
+          state.showMeter ? h('div', { className: 'dsh-gohome-pop__row' },
+            h('span', { className: 'dsh-gohome-pop__k' }, t('progress')),
+            h('span', { className: 'dsh-gohome-meter dsh-gohome-meter--inline', 'aria-hidden': true },
+              h('span', {
+                className: 'dsh-gohome-meter__fill',
+                style: { width: state.percent + '%', background: state.tone },
+              })),
+            h('span', { className: 'dsh-gohome-pop__v' }, state.percent + '%'),
+          ) : null,
+          h('div', { className: 'dsh-gohome-pop__row' },
+            h('span', { className: 'dsh-gohome-pop__k' }, t('windowsLabel')),
+            h('span', { className: 'dsh-gohome-pop__v' }, windowText),
+          ),
+          breaks.length ? h('div', { className: 'dsh-gohome-pop__row' },
+            h('span', { className: 'dsh-gohome-pop__k' }, t('breakLabel')),
+            h('span', { className: 'dsh-gohome-pop__v' }, breaks.join(' · ')),
+          ) : null,
+          h('div', { className: 'dsh-gohome-pop__row' },
+            h('span', { className: 'dsh-gohome-pop__k' }, t('totalWork')),
+            h('span', { className: 'dsh-gohome-pop__v' }, workload),
+          ),
         ),
       );
     }
@@ -925,6 +1085,9 @@ window.__ModuleLoader__.load({
           React.useEffect(function () {
             if (!locale) return undefined;
             ensureDictionaries(locale);
+            // Repaint once the dictionaries exist, so the first frame is not stuck
+            // on the fallback vocabulary.
+            setRevision(function (count) { return count + 1; });
             if (typeof locale.subscribe !== 'function') return undefined;
             return locale.subscribe(function () {
               setRevision(function (count) { return count + 1; });
@@ -977,6 +1140,19 @@ window.__ModuleLoader__.load({
             label: function () { return labelText('nav'); },
           }, SettingsEntry);
         });
+
+        function PopoverEntry() {
+          const locale = useLateLocale();
+          return h(DockPopover, { t: locale ? locale.bind(NS) : fallbackTranslate });
+        }
+
+        ctx.slots.inject('shell.overlay', function () {
+          return ctx.slots.register({
+            name: 'shell.overlay',
+            id: 'dsh-gohome-dock-popover',
+            order: 500,
+          }, PopoverEntry);
+        });
       },
     };
 
@@ -989,6 +1165,7 @@ window.__ModuleLoader__.load({
         toDraft,
         fromDraft,
         ensureDictionaries,
+        DICTS,
         DEFAULT_SCHEDULE,
         SCHEMA_VERSION,
       };

@@ -1,19 +1,18 @@
 # dsh-gohome 下班倒计时
 
-> 当前版本 **1.1.3** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
+> 当前版本 **1.1.4** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
 
 在 DeepSeek Harness 消息输入框下方的 dock 区域显示一行实时倒计时，按你设置的工作时段计算（默认 `09:00–11:30` + `13:00–18:00`，可增减时段，也可按周几单独设置）。
 
 - **上班时间之前**：`距离上班 HH:MM:SS`
-- **工作时段内**：`距离下班 HH:MM:SS`，附今日进度条与百分比；进入提前提醒区间后标签变为 `即将下班`
-- **时段之间（午休）**：`午休 HH:MM:SS`，倒计时到下一段上班时间，进度条继续累计
+- **工作时段内**：`距离下班 HH:MM:SS`；进入提前提醒区间后标签变为 `即将下班`
+- **时段之间（午休）**：`午休 HH:MM:SS`，倒计时到下一段上班时间
 - **到点提醒**：提前 N 分钟（默认 30，设置页可改 0–120）与最后 5 分钟各脉冲一次
 - **下班之后**：`加班 +HH:MM:SS`；刚过下班时间的一分钟里先显示 `该下班了`
 - **休息日**：周六/周日默认显示 `周末休息 周一 <上班时间>`；也可给某一天设成休息或改成上班
+- **点击展开**：点这一行会在它上方弹出一个小面板（和宿主「缓存命中」浮层同风格），显示下班时间、今日进度、时段划分、午休区间与总工时；点外部或按 `Esc` 关闭
 
-进度条只出现在工作时段内，其他状态只有倒计时文本。每秒刷新一次，只读取本机时钟，不发送任何数据。
-
-窗口变窄时自动降级：≤640px 隐藏百分比，≤480px 再隐藏进度条，只保留标签与倒计时。
+输入框下面的那行只显示标签与倒计时，没有进度条也没有百分比；需要看进度时点这一行，弹出面板里有完整进度条、百分比与今日时段。每秒刷新一次，只读取本机时钟，不发送任何数据。
 
 位置：该行注册在 `conversation.composer.dock` 的 `order: 999`，并用自己的 flex `order: 9999` 排到那一行的最右端（宿主自己的上下文占用环也在同一行，属于宿主、不归插件的 slot 管）。
 
@@ -69,7 +68,7 @@
 
 ## English
 
-`dsh-gohome` shows a live workday countdown below the message composer. A workday can be split into several windows (for example 09:00-11:30 and 13:00-18:00) and any weekday can have its own hours or be marked as a rest day. The row shows the time left, today's progress across the windows, a break countdown between windows, an ahead-reminder pulse N minutes before the end (30 by default) plus a final 5-minute pulse, and an overtime timer (`+HH:MM:SS`) after the last window ends. Open the Settings entry (「计时配置」 / "Timer settings") to edit windows, per-day overrides and the reminder, or reset to defaults. Settings live in `localStorage`; the plugin has no dependencies, no build step, and makes no network requests.
+`dsh-gohome` shows a live workday countdown below the message composer. A workday can be split into several windows (for example 09:00-11:30 and 13:00-18:00) and any weekday can have its own hours or be marked as a rest day. The row shows the time left, a break countdown between windows, an ahead-reminder pulse N minutes before the end (30 by default) plus a final 5-minute pulse, and an overtime timer (`+HH:MM:SS`) after the last window ends. Clicking the row opens a small upward panel (same style as the host's cache-hit popover) with the end time, today's progress, the window split, the break range and the total workload; click outside or press `Esc` to close. Open the Settings entry (「计时配置」 / "Timer settings") to edit windows, per-day overrides and the reminder, or reset to defaults. Settings live in `localStorage`; the plugin has no dependencies, no build step, and makes no network requests.
 
 Current release: **1.1.3** — see [CHANGELOG](CHANGELOG.md).
 
