@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-gohome",
+    "description": "Mostra uma contagem regressiva ao vivo abaixo da caixa de mensagem para a sua jornada: tempo restante, progresso do dia, contagem do intervalo entre os períodos, avisos antecipados (30 minutos por padrão e mais um a 5 minutos do fim) e um cronômetro de horas extras após o fim. O dia pode ser dividido em vários períodos (por exemplo 09:00-11:30 e 13:00-18:00), e cada dia da semana pode ter seu próprio horário ou ser marcado como folga. Tudo em Ajustes > Horário de trabalho; as mudanças valem na hora e ficam salvas neste navegador. Apenas o relógio local é lido, nada é enviado."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-gohome",
+    "description": "Affiche un compte à rebours sous la zone de saisie pour votre journée de travail : temps restant, progression du jour, compte à rebours de la pause entre les plages, rappels anticipés (30 minutes par défaut, plus un dernier à 5 minutes de la fin) et un compteur d'heures supplémentaires après la fin. La journée peut être découpée en plusieurs plages (par exemple 09:00-11:30 et 13:00-18:00), et chaque jour de la semaine peut avoir ses propres horaires ou être marqué comme repos. Tout se règle dans Réglages > Horaires de travail ; les changements s'appliquent immédiatement et sont stockés dans ce navigateur. Seule l'horloge locale est lue, rien n'est envoyé."
+  }
+}

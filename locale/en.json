@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "dsh-gohome",
-    "description": "Shows a live countdown below the message composer for your own workday: time left, today's progress, a break countdown between work windows, ahead reminders (30 minutes by default, plus a final 5-minute pulse), and an overtime timer once the workday ends. A day can be split into several windows (for example 09:00-11:30 and 13:00-18:00), and any weekday can have its own hours or be marked as a rest day. Edit everything under Settings > Timer settings; changes apply immediately and are stored in this browser. The row reads only the local clock and sends nothing anywhere."
+    "description": "Shows a live countdown below the message composer for your own workday: time left, today's progress, a break countdown between work windows, ahead reminders (30 minutes by default, plus a final 5-minute pulse), and an overtime timer once the workday ends. A day can be split into several windows (for example 09:00-11:30 and 13:00-18:00), and any weekday can have its own hours or be marked as a rest day. Edit everything under Settings > Work hours; changes apply immediately and are stored in this browser. The row reads only the local clock and sends nothing anywhere."
   }
 }

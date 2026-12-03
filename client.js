@@ -13,11 +13,22 @@ window.__ModuleLoader__.load({
       windows: [{ start: '09:00', end: '11:30' }, { start: '13:00', end: '18:00' }],
       overrides: {},
       remindMinutes: 30,
+      particles: { rate: 50, seconds: 30 },
+      effect: 'ribbon',
     };
     const FINAL_CALL_SECONDS = 5 * 60;
     const REMIND_MAX_MINUTES = 120;
     const MAX_WINDOWS = 4;
     const FLASH_MS = 6000;
+    const EFFECT_IDS = ['ribbon', 'bubble', 'particle'];
+    const DEFAULT_EFFECT = 'ribbon';
+    const PARTICLE_OFF = 36;
+    const PARTICLE_BREAK = 12;
+    const PARTICLE_TICK_MS = 180;
+    const PARTICLE_RATE_MIN = 5;
+    const PARTICLE_RATE_MAX = 300;
+    const PARTICLE_SECONDS_MIN = 5;
+    const PARTICLE_SECONDS_MAX = 120;
     const BRAND = 'var(--dsw-alias-brand-primary)';
     const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -45,7 +56,7 @@ window.__ModuleLoader__.load({
         windowError: 'Keep at least one work window',
         overrideError: 'Each day may be overridden once',
         saveFailed: 'Could not write browser storage; this session only',
-        nav: 'Timer settings',
+        nav: 'Work hours',
         settingsDesc: 'Set when you work. The countdown follows these windows, so a lunch break does not count as work.',
         windowsTitle: 'Work windows',
         windowsSub: 'Mon-Fri default',
@@ -61,6 +72,10 @@ window.__ModuleLoader__.load({
         workDay: 'Working',
         day0: 'Sun', day1: 'Mon', day2: 'Tue', day3: 'Wed', day4: 'Thu', day5: 'Fri', day6: 'Sat',
         remindHint: '0 turns reminders off. A last pulse fires 5 minutes before the end.',
+        particlesTitle: 'Particles',
+        particleRate: 'Per second',
+        particleSeconds: 'Seconds',
+        particleError: 'Particles: 5-300 per second, 5-120 seconds',
         windowsLabel: 'Windows',
         breakLabel: 'Break',
         hoursWord: 'h',
@@ -71,6 +86,17 @@ window.__ModuleLoader__.load({
         now: 'Now',
         today: 'Today',
         storageNote: 'Stored in this browser only; another browser starts from 09:00-11:30 + 13:00-18:00.',
+        breakToast: 'Break time, take a rest',
+        offToast: 'Work is over. Well done today',
+        effectsLabel: 'Effects',
+        effectRibbon: 'Ribbons',
+        effectBubble: 'Bubble',
+        effectParticle: 'Particles',
+        ratePrefix: 'Per second',
+        rateUnit: '',
+        durationPrefix: 'Lasts',
+        durationUnit: 's',
+        fxTry: 'Try it',
       },
       zh: {
         untilOffWork: '距离下班',
@@ -95,7 +121,7 @@ window.__ModuleLoader__.load({
         windowError: '至少保留一个工作时段',
         overrideError: '同一天只能设置一次',
         saveFailed: '未能写入浏览器存储，仅本次有效',
-        nav: '计时配置',
+        nav: '上班配置',
         settingsDesc: '设定你的工作时间。倒计时按这些时段走，午休不计入工时。',
         windowsTitle: '工作时段',
         windowsSub: '周一至周五默认',
@@ -111,6 +137,10 @@ window.__ModuleLoader__.load({
         workDay: '上班',
         day0: '周日', day1: '周一', day2: '周二', day3: '周三', day4: '周四', day5: '周五', day6: '周六',
         remindHint: '0 表示关闭；最后 5 分钟还会再提醒一次。',
+        particlesTitle: '粒子',
+        particleRate: '每秒数量',
+        particleSeconds: '持续秒数',
+        particleError: '粒子数量需 5–300 个/秒，时长需 5–120 秒',
         windowsLabel: '时段',
         breakLabel: '午休',
         hoursWord: '小时',
@@ -121,6 +151,407 @@ window.__ModuleLoader__.load({
         now: '当前',
         today: '今天',
         storageNote: '仅保存在本浏览器；换浏览器会从默认的 09:00-11:30 + 13:00-18:00 开始。',
+        breakToast: '午休时间，去休息吧',
+        offToast: '下班了，今天辛苦了',
+        effectsLabel: '特效',
+        effectRibbon: '彩带',
+        effectBubble: '气泡',
+        effectParticle: '粒子',
+        ratePrefix: '每秒',
+        rateUnit: '个',
+        durationPrefix: '持续',
+        durationUnit: '秒',
+        fxTry: '试放',
+      },
+      ja: {
+        untilOffWork: '退勤まで',
+        untilWork: '始業まで',
+        overtime: '残業',
+        endNow: '退勤時間',
+        lastCall: 'まもなく退勤',
+        breakTime: '休憩',
+        rest: '休みの日',
+        weekend: '週末',
+        progress: '進捗',
+        remind: '事前に通知',
+        minutes: '分',
+        remindError: '通知は 0〜120 分で指定してください',
+        weekdays: '勤務日',
+        startLabel: '開始',
+        endLabel: '終了',
+        save: '保存',
+        rangeError: '終了は開始より後にしてください',
+        emptyError: '開始と終了を入力してください',
+        overlapError: '勤務時間帯は重複できません',
+        windowError: '勤務時間帯を1つ以上残してください',
+        overrideError: '同じ曜日は1回だけ設定できます',
+        saveFailed: 'ブラウザ保存に失敗しました（今回のみ有効）',
+        nav: '勤務設定',
+        settingsDesc: '勤務時間を設定します。カウントダウンはこの時間帯に従い、休憩は勤務に含みません。',
+        windowsTitle: '勤務時間帯',
+        windowsSub: '月〜金の既定',
+        windowsHint: '時間帯の間は休憩として扱います。',
+        overridesTitle: '例外',
+        overridesSub: '曜日ごと',
+        overridesHint: 'ここにある曜日は上の時間帯を使いません。',
+        overridesEmpty: '例外はまだありません。月〜金は上の時間帯を使います。',
+        addWindow: '時間帯を追加',
+        addOverride: '例外を追加',
+        remove: '削除',
+        restDay: '休み',
+        workDay: '勤務',
+        day0: '日', day1: '月', day2: '火', day3: '水', day4: '木', day5: '金', day6: '土',
+        remindHint: '0 で無効。終了5分前にもう一度通知します。',
+        particlesTitle: 'パーティクル',
+        particleRate: '1秒あたり',
+        particleSeconds: '秒数',
+        particleError: 'パーティクルは 1秒 5〜300 個、5〜120 秒で指定してください',
+        windowsLabel: '時間帯',
+        breakLabel: '休憩',
+        hoursWord: '時間',
+        totalWork: '勤務時間',
+        resetButton: '既定に戻す',
+        saved: '保存しました',
+        reset: '既定に戻しました',
+        now: '現在',
+        today: '今日',
+        storageNote: 'このブラウザにのみ保存されます。別のブラウザでは 09:00-11:30 + 13:00-18:00 から始まります。',
+        breakToast: '休憩時間です、少し休みましょう',
+        offToast: '退勤です、お疲れさまでした',
+        effectsLabel: 'エフェクト',
+        effectRibbon: 'リボン',
+        effectBubble: 'バブル',
+        effectParticle: 'パーティクル',
+        ratePrefix: '1秒あたり',
+        rateUnit: '個',
+        durationPrefix: '継続',
+        durationUnit: '秒',
+        fxTry: '試す',
+      },
+      es: {
+        untilOffWork: 'Para salir',
+        untilWork: 'Para entrar',
+        overtime: 'Horas extra',
+        endNow: 'Hora de salir',
+        lastCall: 'Casi listo',
+        breakTime: 'Descanso',
+        rest: 'Día libre',
+        weekend: 'Fin de semana',
+        progress: 'Progreso',
+        remind: 'Avisar antes',
+        minutes: 'min',
+        remindError: 'El aviso debe estar entre 0 y 120 minutos',
+        weekdays: 'Laborable',
+        startLabel: 'Inicio',
+        endLabel: 'Fin',
+        save: 'Guardar',
+        rangeError: 'El fin debe ser posterior al inicio',
+        emptyError: 'Completa ambas horas',
+        overlapError: 'Los intervalos no pueden solaparse',
+        windowError: 'Mantén al menos un intervalo',
+        overrideError: 'Cada día admite una excepción',
+        saveFailed: 'No se pudo guardar en el navegador; solo esta sesión',
+        nav: 'Horario de trabajo',
+        settingsDesc: 'Define tu horario. La cuenta atrás sigue estos intervalos; el descanso no cuenta como trabajo.',
+        windowsTitle: 'Intervalos de trabajo',
+        windowsSub: 'Lun-Vie por defecto',
+        windowsHint: 'Los huecos entre intervalos cuentan como descanso.',
+        overridesTitle: 'Excepciones',
+        overridesSub: 'por día',
+        overridesHint: 'Un día aquí ignora los intervalos de arriba.',
+        overridesEmpty: 'Sin excepciones: de lunes a viernes se usan los intervalos de arriba.',
+        addWindow: 'Añadir intervalo',
+        addOverride: 'Añadir excepción',
+        remove: 'Quitar',
+        restDay: 'Libre',
+        workDay: 'Trabajo',
+        day0: 'Dom', day1: 'Lun', day2: 'Mar', day3: 'Mié', day4: 'Jue', day5: 'Vie', day6: 'Sáb',
+        remindHint: '0 desactiva los avisos. Un último aviso 5 minutos antes del final.',
+        particlesTitle: 'Partículas',
+        particleRate: 'Por segundo',
+        particleSeconds: 'Segundos',
+        particleError: 'Partículas: 5-300 por segundo, 5-120 segundos',
+        windowsLabel: 'Intervalos',
+        breakLabel: 'Descanso',
+        hoursWord: 'h',
+        totalWork: 'Carga',
+        resetButton: 'Restablecer',
+        saved: 'Guardado',
+        reset: 'Valores por defecto',
+        now: 'Ahora',
+        today: 'Hoy',
+        storageNote: 'Solo en este navegador; otro empieza en 09:00-11:30 + 13:00-18:00.',
+        breakToast: 'Hora del descanso, descansa un poco',
+        offToast: 'Jornada terminada. Buen trabajo hoy',
+        effectsLabel: 'Efectos',
+        effectRibbon: 'Cintas',
+        effectBubble: 'Burbuja',
+        effectParticle: 'Partículas',
+        ratePrefix: 'Por segundo',
+        rateUnit: '',
+        durationPrefix: 'Duración',
+        durationUnit: 's',
+        fxTry: 'Probar',
+      },
+      fr: {
+        untilOffWork: 'Avant la sortie',
+        untilWork: "Avant l'arrivée",
+        overtime: 'Heures sup.',
+        endNow: "C'est l'heure",
+        lastCall: 'Bientôt fini',
+        breakTime: 'Pause',
+        rest: 'Jour de repos',
+        weekend: 'Week-end',
+        progress: 'Progression',
+        remind: 'Prévenir',
+        minutes: 'min',
+        remindError: 'Le rappel doit être entre 0 et 120 minutes',
+        weekdays: 'Jour ouvré',
+        startLabel: 'Début',
+        endLabel: 'Fin',
+        save: 'Enregistrer',
+        rangeError: 'La fin doit suivre le début',
+        emptyError: 'Renseignez les deux heures',
+        overlapError: 'Les plages ne doivent pas se chevaucher',
+        windowError: 'Gardez au moins une plage',
+        overrideError: 'Une seule exception par jour',
+        saveFailed: 'Écriture impossible ; valable pour cette session',
+        nav: 'Horaires de travail',
+        settingsDesc: 'Définissez vos horaires. Le compte à rebours suit ces plages ; la pause ne compte pas.',
+        windowsTitle: 'Plages de travail',
+        windowsSub: 'Lun-Ven par défaut',
+        windowsHint: 'Les écarts entre plages sont des pauses.',
+        overridesTitle: 'Exceptions',
+        overridesSub: 'par jour',
+        overridesHint: 'Un jour listé ici ignore les plages ci-dessus.',
+        overridesEmpty: "Aucune exception : du lundi au vendredi, les plages ci-dessus s'appliquent.",
+        addWindow: 'Ajouter une plage',
+        addOverride: 'Ajouter une exception',
+        remove: 'Supprimer',
+        restDay: 'Repos',
+        workDay: 'Travail',
+        day0: 'Dim', day1: 'Lun', day2: 'Mar', day3: 'Mer', day4: 'Jeu', day5: 'Ven', day6: 'Sam',
+        remindHint: '0 désactive les rappels. Un dernier rappel 5 minutes avant la fin.',
+        particlesTitle: 'Particules',
+        particleRate: 'Par seconde',
+        particleSeconds: 'Secondes',
+        particleError: 'Particules : 5-300 par seconde, 5-120 secondes',
+        windowsLabel: 'Plages',
+        breakLabel: 'Pause',
+        hoursWord: 'h',
+        totalWork: 'Charge',
+        resetButton: 'Réinitialiser',
+        saved: 'Enregistré',
+        reset: 'Valeurs par défaut',
+        now: 'Maintenant',
+        today: "Aujourd'hui",
+        storageNote: 'Stocké dans ce navigateur ; un autre repart de 09:00-11:30 + 13:00-18:00.',
+        breakToast: "C'est la pause, reposez-vous",
+        offToast: "Journée terminée. Bravo",
+        effectsLabel: 'Effets',
+        effectRibbon: 'Rubans',
+        effectBubble: 'Bulle',
+        effectParticle: 'Particules',
+        ratePrefix: 'Par seconde',
+        rateUnit: '',
+        durationPrefix: 'Durée',
+        durationUnit: 's',
+        fxTry: 'Essayer',
+      },
+      de: {
+        untilOffWork: 'Bis Feierabend',
+        untilWork: 'Bis Arbeitsbeginn',
+        overtime: 'Überstunden',
+        endNow: 'Feierabend',
+        lastCall: 'Gleich Feierabend',
+        breakTime: 'Pause',
+        rest: 'Ruhetag',
+        weekend: 'Wochenende',
+        progress: 'Fortschritt',
+        remind: 'Erinnern',
+        minutes: 'Min.',
+        remindError: 'Erinnerung muss 0-120 Minuten sein',
+        weekdays: 'Arbeitstag',
+        startLabel: 'Start',
+        endLabel: 'Ende',
+        save: 'Speichern',
+        rangeError: 'Ende muss nach dem Start liegen',
+        emptyError: 'Bitte beide Zeiten ausfüllen',
+        overlapError: 'Arbeitszeiten dürfen sich nicht überschneiden',
+        windowError: 'Mindestens ein Zeitfenster behalten',
+        overrideError: 'Pro Tag nur eine Ausnahme',
+        saveFailed: 'Speichern im Browser fehlgeschlagen; gilt nur für diese Sitzung',
+        nav: 'Arbeitszeiten',
+        settingsDesc: 'Lege deine Arbeitszeiten fest. Der Countdown folgt diesen Fenstern; Pausen zählen nicht.',
+        windowsTitle: 'Arbeitszeiten',
+        windowsSub: 'Mo-Fr Standard',
+        windowsHint: 'Lücken zwischen den Fenstern gelten als Pause.',
+        overridesTitle: 'Ausnahmen',
+        overridesSub: 'pro Wochentag',
+        overridesHint: 'Ein hier gelisteter Tag ignoriert die Fenster oben.',
+        overridesEmpty: 'Keine Ausnahmen — Mo bis Fr gelten die Fenster oben.',
+        addWindow: 'Fenster hinzufügen',
+        addOverride: 'Ausnahme hinzufügen',
+        remove: 'Entfernen',
+        restDay: 'Frei',
+        workDay: 'Arbeit',
+        day0: 'So', day1: 'Mo', day2: 'Di', day3: 'Mi', day4: 'Do', day5: 'Fr', day6: 'Sa',
+        remindHint: '0 schaltet Erinnerungen aus. 5 Minuten vor Ende kommt ein letzter Hinweis.',
+        particlesTitle: 'Partikel',
+        particleRate: 'Pro Sekunde',
+        particleSeconds: 'Sekunden',
+        particleError: 'Partikel: 5-300 pro Sekunde, 5-120 Sekunden',
+        windowsLabel: 'Fenster',
+        breakLabel: 'Pause',
+        hoursWord: 'Std.',
+        totalWork: 'Arbeitszeit',
+        resetButton: 'Zurücksetzen',
+        saved: 'Gespeichert',
+        reset: 'Standard wiederhergestellt',
+        now: 'Jetzt',
+        today: 'Heute',
+        storageNote: 'Nur in diesem Browser gespeichert; ein anderer startet mit 09:00-11:30 + 13:00-18:00.',
+        breakToast: 'Pause — Zeit für eine Auszeit',
+        offToast: 'Feierabend. Gut gemacht heute',
+        effectsLabel: 'Effekte',
+        effectRibbon: 'Bänder',
+        effectBubble: 'Blase',
+        effectParticle: 'Partikel',
+        ratePrefix: 'Pro Sekunde',
+        rateUnit: '',
+        durationPrefix: 'Dauer',
+        durationUnit: 's',
+        fxTry: 'Testen',
+      },
+      ru: {
+        untilOffWork: 'До конца',
+        untilWork: 'До начала',
+        overtime: 'Сверхурочные',
+        endNow: 'Пора домой',
+        lastCall: 'Скоро домой',
+        breakTime: 'Перерыв',
+        rest: 'Выходной',
+        weekend: 'Выходные',
+        progress: 'Прогресс',
+        remind: 'Напомнить',
+        minutes: 'мин',
+        remindError: 'Напоминание от 0 до 120 минут',
+        weekdays: 'Рабочий день',
+        startLabel: 'Начало',
+        endLabel: 'Конец',
+        save: 'Сохранить',
+        rangeError: 'Конец должен быть позже начала',
+        emptyError: 'Укажите оба времени',
+        overlapError: 'Интервалы не должны пересекаться',
+        windowError: 'Оставьте хотя бы один интервал',
+        overrideError: 'Для одного дня — только одно исключение',
+        saveFailed: 'Не удалось сохранить в браузере; действует только сейчас',
+        nav: 'Рабочее время',
+        settingsDesc: 'Задайте рабочее время. Отсчёт идёт по этим интервалам, перерыв не считается работой.',
+        windowsTitle: 'Рабочие интервалы',
+        windowsSub: 'Пн-Пт по умолчанию',
+        windowsHint: 'Промежутки между интервалами считаются перерывом.',
+        overridesTitle: 'Исключения',
+        overridesSub: 'по дням недели',
+        overridesHint: 'Указанный здесь день игнорирует интервалы выше.',
+        overridesEmpty: 'Исключений нет — с понедельника по пятницу действуют интервалы выше.',
+        addWindow: 'Добавить интервал',
+        addOverride: 'Добавить исключение',
+        remove: 'Удалить',
+        restDay: 'Отдых',
+        workDay: 'Работа',
+        day0: 'Вс', day1: 'Пн', day2: 'Вт', day3: 'Ср', day4: 'Чт', day5: 'Пт', day6: 'Сб',
+        remindHint: '0 отключает напоминания. Последнее — за 5 минут до конца.',
+        particlesTitle: 'Частицы',
+        particleRate: 'В секунду',
+        particleSeconds: 'Секунды',
+        particleError: 'Частицы: 5-300 в секунду, 5-120 секунд',
+        windowsLabel: 'Интервалы',
+        breakLabel: 'Перерыв',
+        hoursWord: 'ч',
+        totalWork: 'Нагрузка',
+        resetButton: 'Сбросить',
+        saved: 'Сохранено',
+        reset: 'Сброшено к умолчанию',
+        now: 'Сейчас',
+        today: 'Сегодня',
+        storageNote: 'Хранится только в этом браузере; другой начнёт с 09:00-11:30 + 13:00-18:00.',
+        breakToast: 'Перерыв — можно отдохнуть',
+        offToast: 'Рабочий день окончен. Хорошая работа',
+        effectsLabel: 'Эффекты',
+        effectRibbon: 'Ленты',
+        effectBubble: 'Пузырь',
+        effectParticle: 'Частицы',
+        ratePrefix: 'В секунду',
+        rateUnit: '',
+        durationPrefix: 'Длительность',
+        durationUnit: 'с',
+        fxTry: 'Проверить',
+      },
+      pt: {
+        untilOffWork: 'Para sair',
+        untilWork: 'Para entrar',
+        overtime: 'Hora extra',
+        endNow: 'Hora de sair',
+        lastCall: 'Quase lá',
+        breakTime: 'Intervalo',
+        rest: 'Dia livre',
+        weekend: 'Fim de semana',
+        progress: 'Progresso',
+        remind: 'Avisar',
+        minutes: 'min',
+        remindError: 'O aviso deve ficar entre 0 e 120 minutos',
+        weekdays: 'Dia útil',
+        startLabel: 'Início',
+        endLabel: 'Fim',
+        save: 'Salvar',
+        rangeError: 'O fim deve ser depois do início',
+        emptyError: 'Preencha os dois horários',
+        overlapError: 'Os intervalos não podem se sobrepor',
+        windowError: 'Mantenha ao menos um intervalo',
+        overrideError: 'Cada dia aceita uma exceção',
+        saveFailed: 'Falha ao gravar no navegador; vale só nesta sessão',
+        nav: 'Horário de trabalho',
+        settingsDesc: 'Defina seu horário. A contagem segue estes intervalos; o intervalo não conta como trabalho.',
+        windowsTitle: 'Intervalos de trabalho',
+        windowsSub: 'Seg-Sex padrão',
+        windowsHint: 'Os vãos entre intervalos são tratados como intervalo.',
+        overridesTitle: 'Exceções',
+        overridesSub: 'por dia',
+        overridesHint: 'Um dia aqui ignora os intervalos acima.',
+        overridesEmpty: 'Sem exceções — de segunda a sexta valem os intervalos acima.',
+        addWindow: 'Adicionar intervalo',
+        addOverride: 'Adicionar exceção',
+        remove: 'Remover',
+        restDay: 'Folga',
+        workDay: 'Trabalho',
+        day0: 'Dom', day1: 'Seg', day2: 'Ter', day3: 'Qua', day4: 'Qui', day5: 'Sex', day6: 'Sáb',
+        remindHint: '0 desliga os avisos. Um último aviso 5 minutos antes do fim.',
+        particlesTitle: 'Partículas',
+        particleRate: 'Por segundo',
+        particleSeconds: 'Segundos',
+        particleError: 'Partículas: 5-300 por segundo, 5-120 segundos',
+        windowsLabel: 'Intervalos',
+        breakLabel: 'Intervalo',
+        hoursWord: 'h',
+        totalWork: 'Carga',
+        resetButton: 'Restaurar padrão',
+        saved: 'Salvo',
+        reset: 'Padrão restaurado',
+        now: 'Agora',
+        today: 'Hoje',
+        storageNote: 'Salvo só neste navegador; outro começa em 09:00-11:30 + 13:00-18:00.',
+        breakToast: 'Hora do intervalo, descanse um pouco',
+        offToast: 'Expediente encerrado. Bom trabalho hoje',
+        effectsLabel: 'Efeitos',
+        effectRibbon: 'Fitas',
+        effectBubble: 'Bolha',
+        effectParticle: 'Partículas',
+        ratePrefix: 'Por segundo',
+        rateUnit: '',
+        durationPrefix: 'Duração',
+        durationUnit: 's',
+        fxTry: 'Testar',
       },
     };
 
@@ -153,15 +584,16 @@ window.__ModuleLoader__.load({
 
     function ensureDictionaries(locale) {
       if (dictionariesReady || !locale || typeof locale.register !== 'function') return;
+      // Regional aliases so a host reporting `zh-CN`/`en-US` still resolves us.
+      const aliases = { zh: ['zh-CN'], en: ['en-US'], pt: ['pt-BR'] };
       try {
-        // Register the plain ids and their regional aliases: a host that reports
-        // `zh-CN`/`en-US` must resolve our namespace too.
-        for (const id of ['zh', 'zh-CN', 'en', 'en-US']) {
-          const dict = /^zh/i.test(id) ? DICTS.zh : DICTS.en;
-          try {
-            locale.register(NS, id, dict);
-          } catch (error) {
-            // That id may already be owned by an earlier generation.
+        for (const id of Object.keys(DICTS)) {
+          for (const localeId of [id].concat(aliases[id] || [])) {
+            try {
+              locale.register(NS, localeId, DICTS[id]);
+            } catch (error) {
+              // That id may already be owned by an earlier generation.
+            }
           }
         }
       } finally {
@@ -184,20 +616,23 @@ window.__ModuleLoader__.load({
       '.dsh-gohome--flash .dsh-gohome__value{animation:dsh-gohome-pulse .7s ease-in-out 5}',
       '@keyframes dsh-gohome-pulse{0%,100%{opacity:1}50%{opacity:.3}}',
       '@media (prefers-reduced-motion:reduce){.dsh-gohome--flash .dsh-gohome__value{animation:none;text-decoration:underline}}',
-      '.dsh-gohome-page{display:flex;flex-direction:column;gap:14px;max-width:600px;padding:4px 0 16px;',
+      '.dsh-gohome-page{display:flex;flex-direction:column;gap:10px;max-width:600px;padding:4px 0 16px;',
       'font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}',
       '.dsh-gohome-page__title{margin:0;font-size:16px;line-height:24px;font-weight:500;',
       'color:var(--dsw-alias-label-primary)}',
       '.dsh-gohome-page__desc{margin:0;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
-      '.dsh-gohome-card{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;',
+      '.dsh-gohome-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;',
       'border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}',
       '.dsh-gohome-card__head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}',
       '.dsh-gohome-card__title{margin:0;font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}',
       '.dsh-gohome-card__hint{margin:0;font-size:12px;line-height:18px;',
       'color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
-      '.dsh-gohome-preview__label{font-size:13px;color:var(--dsw-alias-label-secondary)}',
-      '.dsh-gohome-preview__value{font-size:26px;line-height:32px;font-weight:600;',
+      '.dsh-gohome-preview__line{display:flex;align-items:center;gap:10px;min-width:0}',
+      '.dsh-gohome-preview__label{flex:0 0 auto;font-size:13px;color:var(--dsw-alias-label-secondary)}',
+      '.dsh-gohome-preview__value{flex:0 0 auto;font-size:18px;line-height:24px;font-weight:600;',
       'color:var(--dsw-alias-label-primary)}',
+      '.dsh-gohome-preview__pct{flex:0 0 auto;font-size:12px;',
+      'color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
       '.dsh-gohome-meter{height:6px;border-radius:999px;overflow:hidden;',
       'background:var(--dsw-alias-border-l3,var(--dsw-alias-border-l1))}',
       '.dsh-gohome-meter__fill{display:block;height:100%;border-radius:999px;',
@@ -236,18 +671,32 @@ window.__ModuleLoader__.load({
       'color:var(--dsw-alias-label-primary)}',
       '.dsh-gohome-add:disabled{opacity:.4;cursor:default}',
       '.dsh-gohome-add:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
-      '.dsh-gohome-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
-      '.dsh-gohome-primary{box-sizing:border-box;height:34px;padding:0 16px;border-radius:8px;font:inherit;cursor:pointer;',
-      'border:0;background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary));',
-      'color:var(--dsw-alias-label-primary-foreground,var(--dsw-alias-bg-base))}',
-      '.dsh-gohome-primary:disabled{opacity:.4;cursor:default}',
-      '.dsh-gohome-primary:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
+      '.dsh-gohome-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:2px}',
+      '.dsh-gohome-chip{box-sizing:border-box;height:28px;padding:0 12px;border-radius:999px;font:inherit;font-size:12px;',
+      'cursor:pointer;border:0.5px solid var(--dsw-alias-border-l4,var(--dsw-alias-border-l1));',
+      'background:transparent;color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
+      '.dsh-gohome-chip:hover{border-color:var(--dsw-alias-border-l3);color:var(--dsw-alias-label-secondary)}',
+      '.dsh-gohome-chip--on{background:color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);',
+      'border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary);font-weight:600}',
+      '.dsh-gohome-chip:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.dsh-gohome-chip--on::before{content:"✓ "}',
+      '.dsh-gohome-row--chips{gap:6px;flex-wrap:wrap;align-items:center}',
+      '.dsh-gohome-row__sep{opacity:.45}',
+      '.dsh-gohome-row--phrase{gap:6px}',
+      '.dsh-gohome-row--phrase .dsh-gohome-num{width:56px}',
+      '.dsh-gohome-row--chips .dsh-gohome-num{width:56px}',
+      '.dsh-gohome-row--chips .dsh-gohome-num:disabled{opacity:.4;cursor:default}',
       '.dsh-gohome-quiet{box-sizing:border-box;height:34px;padding:0 12px;border-radius:8px;font:inherit;cursor:pointer;',
       'border:0.5px solid var(--dsw-alias-border-l4,var(--dsw-alias-border-l1));background:transparent;',
       'color:var(--dsw-alias-label-secondary)}',
       '.dsh-gohome-quiet:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));',
       'color:var(--dsw-alias-label-primary)}',
+      '.dsh-gohome-quiet:disabled{opacity:.4;cursor:default}',
       '.dsh-gohome-quiet:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}',
+      '.dsh-gohome-linkbtn{padding:0;border:0;background:none;font:inherit;font-size:12px;cursor:pointer;',
+      'color:var(--dsw-alias-brand-primary)}',
+      '.dsh-gohome-linkbtn:hover{text-decoration:underline}',
+      '.dsh-gohome-linkbtn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
       '.dsh-gohome-banner{margin:0;padding:8px 10px;border-radius:8px;font-size:12px;line-height:18px;',
       'color:var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-layer-2)}',
       '.dsh-gohome-feedback{margin:0;font-size:12px;color:var(--dsw-alias-state-success-primary)}',
@@ -308,6 +757,30 @@ window.__ModuleLoader__.load({
       return minutes;
     }
 
+    function normalizeParticles(input) {
+      const rate = Math.round(Number(input && input.rate));
+      const seconds = Math.round(Number(input && input.seconds));
+      return {
+        rate: Number.isFinite(rate) && rate >= PARTICLE_RATE_MIN && rate <= PARTICLE_RATE_MAX
+          ? rate
+          : DEFAULT_SCHEDULE.particles.rate,
+        seconds: Number.isFinite(seconds) && seconds >= PARTICLE_SECONDS_MIN && seconds <= PARTICLE_SECONDS_MAX
+          ? seconds
+          : DEFAULT_SCHEDULE.particles.seconds,
+      };
+    }
+
+    /** Exactly one effect is active; older `effects` arrays keep their first item. */
+    function normalizeEffect(value) {
+      if (typeof value === 'string' && EFFECT_IDS.indexOf(value) >= 0) return value;
+      if (Array.isArray(value)) {
+        for (const id of value) {
+          if (EFFECT_IDS.indexOf(id) >= 0) return id;
+        }
+      }
+      return DEFAULT_EFFECT;
+    }
+
     function dayKey(day) {
       return String(day);
     }
@@ -353,6 +826,8 @@ window.__ModuleLoader__.load({
         windows,
         overrides,
         remindMinutes: normalizeRemind(input.remindMinutes),
+        particles: normalizeParticles(input.particles),
+        effect: normalizeEffect(input.effect !== undefined ? input.effect : input.effects),
       };
     }
 
@@ -489,6 +964,7 @@ window.__ModuleLoader__.load({
         return {
           stage: 'rest',
           remaining: 0,
+          since: 0,
           label: weekend ? t('weekend') : t('rest'),
           value: next ? dayName(t, next.day) + ' ' + next.start : t('rest'),
           percent: 0, tone: BRAND, showMeter: false,
@@ -509,6 +985,7 @@ window.__ModuleLoader__.load({
       if (nowSeconds < firstStart) {
         return {
           stage: 'before', remaining: firstStart - nowSeconds,
+          since: 0,
           label: t('untilWork'),
           value: formatClock(firstStart - nowSeconds),
           percent: 0, tone: BRAND, showMeter: false,
@@ -518,6 +995,7 @@ window.__ModuleLoader__.load({
         const elapsed = nowSeconds - lastEnd;
         return {
           stage: 'overtime', remaining: 0,
+          since: elapsed,
           label: elapsed < 60 ? t('endNow') : t('overtime'),
           value: '+' + formatClock(elapsed),
           percent: 100, tone: BRAND, showMeter: false,
@@ -532,8 +1010,10 @@ window.__ModuleLoader__.load({
       });
       if (!inside) {
         const nextRange = ranges.find(function (range) { return nowSeconds < range.start; });
+        const priorRange = ranges.filter(function (range) { return range.end <= nowSeconds; }).pop();
         return {
           stage: 'break', remaining: nextRange ? nextRange.start - nowSeconds : 0,
+          since: priorRange ? nowSeconds - priorRange.end : 0,
           label: t('breakTime'),
           value: formatClock(nextRange ? nextRange.start - nowSeconds : 0),
           percent, tone: BRAND, showMeter: true,
@@ -541,14 +1021,329 @@ window.__ModuleLoader__.load({
       }
       const remaining = lastEnd - nowSeconds;
       const warning = remaining <= schedule.remindMinutes * 60;
+      const activeRange = ranges.find(function (range) {
+        return nowSeconds >= range.start && nowSeconds < range.end;
+      });
       return {
         stage: 'work', remaining,
+        since: activeRange ? nowSeconds - activeRange.start : 0,
         label: warning ? t('lastCall') : t('untilOffWork'),
         value: formatClock(remaining),
         percent,
         tone: warning ? 'var(--dsw-alias-state-warn-primary)' : BRAND,
         showMeter: true,
       };
+    }
+
+    /** Deterministic full-screen burst layout so the same pattern can be asserted in tests. */
+    function particleSpecs(kind) {
+      const count = kind === 'break' ? PARTICLE_BREAK : PARTICLE_OFF;
+      const palette = [
+        'var(--dsw-alias-brand-primary,#4f6ef7)',
+        'var(--dsw-alias-state-warn-primary,#f59e0b)',
+        'var(--dsw-alias-state-success-primary,#22c55e)',
+        'var(--dsw-alias-state-business-primary,#3b82f6)',
+      ];
+      return Array.from({ length: count }, function (_, index) {
+        return {
+          left: (index * 37) % 100,
+          // Fraction of the viewport height each dot travels upward.
+          rise: 0.6 + ((index * 29) % 55) / 100,
+          // Fraction of the viewport width of horizontal drift.
+          drift: (((index * 53) % 80) - 40) / 100,
+          size: 4 + (index % 4) * 2,
+          color: palette[index % palette.length],
+          delay: (index % 10) * 60,
+          duration: 1400 + (index % 5) * 260,
+        };
+      });
+    }
+
+    /**
+     * Particles are plain DOM on <body> animated with the Web Animations API:
+     * no CSS classes, no stylesheet injection and no slot container, so there is
+     * nothing that a transformed/clipped ancestor can hide.
+     */
+    function playParticles(kind, particles) {
+      if (typeof document === 'undefined' || !document.body) return false;
+      const rate = particles && Number.isFinite(Number(particles.rate))
+        ? Number(particles.rate)
+        : DEFAULT_SCHEDULE.particles.rate;
+      const seconds = particles && Number.isFinite(Number(particles.seconds))
+        ? Number(particles.seconds)
+        : DEFAULT_SCHEDULE.particles.seconds;
+      const total = Math.max(PARTICLE_SECONDS_MIN, seconds) * 1000;
+      const perTick = Math.max(1, Math.round((rate * PARTICLE_TICK_MS) / 1000));
+      const layer = document.createElement('div');
+      layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483000';
+      document.body.appendChild(layer);
+
+      const specs = particleSpecs(kind);
+      const viewportHeight = window.innerHeight || 900;
+      const viewportWidth = window.innerWidth || 1200;
+      let cursor = 0;
+      let pending = 0;
+      let stopped = false;
+
+      function spawn() {
+        const spec = specs[cursor % specs.length];
+        cursor += 1;
+        const dot = document.createElement('span');
+        dot.style.cssText = 'position:absolute;left:' + spec.left + '%;bottom:-14px;width:' + spec.size
+          + 'px;height:' + spec.size + 'px;border-radius:999px;background:' + spec.color
+          + ';opacity:0;will-change:transform,opacity';
+        layer.appendChild(dot);
+        if (typeof dot.animate === 'function') {
+          pending += 1;
+          const dx = Math.round(spec.drift * viewportWidth);
+          const dy = -Math.round(spec.rise * viewportHeight);
+          const animation = dot.animate([
+            { transform: 'translate(0,0) scale(.5)', opacity: 0 },
+            { transform: 'translate(' + Math.round(dx * 0.3) + 'px,' + Math.round(dy * 0.3) + 'px) scale(1)', opacity: 1, offset: 0.25 },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.9)', opacity: 0 },
+          ], {
+            duration: spec.duration,
+            delay: spec.delay,
+            easing: 'cubic-bezier(.25,.6,.35,1)',
+            fill: 'forwards',
+          });
+          animation.onfinish = function () {
+            pending -= 1;
+            if (dot.parentNode) dot.parentNode.removeChild(dot);
+            if (stopped && pending === 0 && layer.parentNode) layer.parentNode.removeChild(layer);
+          };
+        } else {
+          dot.style.opacity = '1';
+          window.setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 1500);
+        }
+      }
+
+      // A steady stream: each dot lives about a second, batches keep coming for 30s.
+      spawn();
+      const timer = window.setInterval(function () {
+        for (let index = 0; index < perTick; index += 1) spawn();
+      }, PARTICLE_TICK_MS);
+
+      window.setTimeout(function () {
+        stopped = true;
+        window.clearInterval(timer);
+        if (pending === 0 && layer.parentNode) layer.parentNode.removeChild(layer);
+      }, total);
+
+      // Safety net: the layer never outlives the burst.
+      window.setTimeout(function () {
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+      }, total + 4000);
+
+      return true;
+    }
+
+    /** Ribbons fall from the top edge, twisting as they go. */
+    function playRibbons(kind, particles) {
+      if (typeof document === 'undefined' || !document.body) return false;
+      const rate = particles && Number.isFinite(Number(particles.rate))
+        ? Number(particles.rate) : DEFAULT_SCHEDULE.particles.rate;
+      const seconds = particles && Number.isFinite(Number(particles.seconds))
+        ? Number(particles.seconds) : DEFAULT_SCHEDULE.particles.seconds;
+      const total = Math.max(PARTICLE_SECONDS_MIN, seconds) * 1000;
+      const perTick = Math.max(1, Math.round((rate * PARTICLE_TICK_MS) / 1000));
+      const layer = document.createElement('div');
+      layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483000';
+      document.body.appendChild(layer);
+
+      const palette = [
+        'var(--dsw-alias-brand-primary,#4f6ef7)',
+        'var(--dsw-alias-state-warn-primary,#f59e0b)',
+        'var(--dsw-alias-state-success-primary,#22c55e)',
+        'var(--dsw-alias-state-business-primary,#3b82f6)',
+      ];
+      let cursor = 0;
+      let pending = 0;
+      let stopped = false;
+
+      function spawn() {
+        const index = cursor;
+        cursor += 1;
+        const width = 6 + (index % 3) * 2;
+        const drift = ((index * 53) % 80) - 40;
+        const ribbon = document.createElement('span');
+        ribbon.style.cssText = 'position:absolute;top:-20px;left:' + ((index * 37) % 100) + '%;'
+          + 'width:' + width + 'px;height:' + width * 2 + 'px;border-radius:2px;opacity:0;'
+          + 'background:' + palette[index % palette.length] + ';will-change:transform,opacity';
+        layer.appendChild(ribbon);
+        if (typeof ribbon.animate === 'function') {
+          pending += 1;
+          const animation = ribbon.animate([
+            { transform: 'translate(0,0) rotate(0deg)', opacity: 0 },
+            { transform: 'translate(' + drift + 'px, 36vh) rotate(220deg)', opacity: 1, offset: 0.2 },
+            { transform: 'translate(' + drift * 2 + 'px, 110vh) rotate(700deg)', opacity: 0.9 },
+          ], {
+            duration: 1600 + (index % 5) * 260,
+            delay: (index % 8) * 40,
+            easing: 'linear',
+            fill: 'forwards',
+          });
+          animation.onfinish = function () {
+            pending -= 1;
+            if (ribbon.parentNode) ribbon.parentNode.removeChild(ribbon);
+            if (stopped && pending === 0 && layer.parentNode) layer.parentNode.removeChild(layer);
+          };
+        } else {
+          ribbon.style.opacity = '1';
+        }
+      }
+
+      spawn();
+      const timer = window.setInterval(function () {
+        for (let index = 0; index < perTick; index += 1) spawn();
+      }, PARTICLE_TICK_MS);
+      window.setTimeout(function () {
+        stopped = true;
+        window.clearInterval(timer);
+        if (pending === 0 && layer.parentNode) layer.parentNode.removeChild(layer);
+      }, total);
+      window.setTimeout(function () {
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+      }, total + 4000);
+      return true;
+    }
+
+    /** Set while the bubble effect runs, so leaving the stage (or another effect) ends it. */
+    let bubbleStopper = null;
+
+    function stopBubbles() {
+      if (typeof bubbleStopper === 'function') {
+        try {
+          bubbleStopper();
+        } catch (error) {
+          // A detached layer is already gone.
+        }
+      }
+      bubbleStopper = null;
+    }
+
+    /** Continuous soap bubbles across the whole viewport; runs until stopped. */
+    function playBubble(kind, particles, text) {
+      if (typeof document === 'undefined' || !document.body || !text) return false;
+      const rate = particles && Number.isFinite(Number(particles.rate))
+        ? Number(particles.rate) : DEFAULT_SCHEDULE.particles.rate;
+      const seconds = particles && Number.isFinite(Number(particles.seconds))
+        ? Number(particles.seconds) : DEFAULT_SCHEDULE.particles.seconds;
+      const total = Math.max(PARTICLE_SECONDS_MIN, seconds) * 1000;
+      const perTick = Math.max(1, Math.round((rate * PARTICLE_TICK_MS) / 1000));
+      stopBubbles();
+
+      const layer = document.createElement('div');
+      layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483001';
+      document.body.appendChild(layer);
+
+      const pill = document.createElement('div');
+      pill.textContent = text;
+      pill.style.cssText = 'position:absolute;left:50%;bottom:112px;transform:translateX(-50%);'
+        + 'padding:8px 14px;border-radius:999px;white-space:nowrap;'
+        + 'background:var(--dsw-alias-bg-layer-1,#fff);'
+        + 'border:0.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.12));'
+        + 'box-shadow:0 8px 24px rgba(0,0,0,.12);color:var(--dsw-alias-label-primary,#111);'
+        + 'font-size:13px;line-height:18px;opacity:0';
+      layer.appendChild(pill);
+      if (typeof pill.animate === 'function') {
+        pill.animate([
+          { opacity: 0, transform: 'translate(-50%,6px)' },
+          { opacity: 1, transform: 'translate(-50%,0)' },
+        ], { duration: 180, fill: 'forwards' });
+      } else {
+        pill.style.opacity = '1';
+      }
+      window.setTimeout(function () {
+        if (pill.parentNode) pill.parentNode.removeChild(pill);
+      }, 3000);
+
+      let cursor = 0;
+
+      /** Deterministic pseudo-random so positions scatter instead of forming stripes. */
+      function noise(seed) {
+        const value = Math.sin(seed * 12.9898) * 43758.5453;
+        return value - Math.floor(value);
+      }
+
+      function spawn() {
+        const index = cursor;
+        cursor += 1;
+        const size = 24 + Math.round(noise(index + 3) * 44);
+        const left = noise(index + 1) * 100;
+        // Spread over the whole height so the screen fills up, not just the bottom.
+        const bottom = 4 + noise(index + 7) * 90;
+        const drift = (noise(index + 11) - 0.5) * 90;
+        const rise = 8 + noise(index + 13) * 22;
+        const bubble = document.createElement('span');
+        bubble.style.cssText = 'position:absolute;left:' + left + '%;bottom:' + bottom + '%;'
+          + 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;opacity:0;'
+          + 'background:radial-gradient(circle at 32% 30%, '
+          + 'color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 12%, transparent), '
+          + 'color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 4%, transparent) 62%, transparent 70%);'
+          + 'border:0.5px solid color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 22%, transparent);'
+          + 'will-change:transform,opacity';
+        layer.appendChild(bubble);
+        if (typeof bubble.animate === 'function') {
+          const animation = bubble.animate([
+            { transform: 'translate(0,0) scale(.7)', opacity: 0 },
+            { transform: 'translate(' + Math.round(drift / 2) + 'px,' + -rise * 0.5 + 'vh) scale(1)', opacity: 0.85, offset: 0.35 },
+            { transform: 'translate(' + drift + 'px,' + -rise + 'vh) scale(1.05)', opacity: 0 },
+          ], {
+            duration: 2600 + (index % 5) * 300,
+            delay: (index % 8) * 45,
+            easing: 'cubic-bezier(.25,.6,.35,1)',
+            fill: 'forwards',
+          });
+          animation.onfinish = function () {
+            if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+          };
+        } else {
+          bubble.style.opacity = '0.85';
+        }
+      }
+
+      for (let index = 0; index < perTick * 4; index += 1) spawn();
+      const timer = window.setInterval(function () {
+        for (let index = 0; index < perTick; index += 1) spawn();
+      }, PARTICLE_TICK_MS);
+
+      // Continuous while it lasts, then stop after the configured seconds.
+      const stopTimer = window.setTimeout(function () {
+        window.clearInterval(timer);
+        window.setTimeout(function () {
+          if (layer.parentNode) layer.parentNode.removeChild(layer);
+        }, 4200);
+      }, total);
+
+      bubbleStopper = function () {
+        window.clearInterval(timer);
+        window.clearTimeout(stopTimer);
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+      };
+      return true;
+    }
+
+    /** Swappable for tests; one broken effect must not block the others. */
+    const effectPlayers = {
+      ribbon: playRibbons,
+      bubble: playBubble,
+      particle: playParticles,
+    };
+
+    function fireEffects(kind, state, schedule, t) {
+      if (!state || state.stage !== (kind === 'break' ? 'break' : 'overtime')) return false;
+      const id = normalizeEffect(schedule && schedule.effect);
+      const player = effectPlayers[id];
+      if (typeof player !== 'function') return false;
+      if (id !== 'bubble') stopBubbles();
+      try {
+        return id === 'bubble'
+          ? player(kind, schedule.particles, t(kind === 'break' ? 'breakToast' : 'offToast'))
+          : player(kind, schedule.particles);
+      } catch (error) {
+        return false;
+      }
     }
 
     function Countdown(props) {
@@ -559,6 +1354,7 @@ window.__ModuleLoader__.load({
       const rowRef = React.useRef(null);
       const [flashUntil, setFlashUntil] = React.useState(0);
       const previous = React.useRef(null);
+      const particleStage = React.useRef(null);
 
       const state = computeState(schedule, now, t);
       const flashing = flashUntil > now;
@@ -583,6 +1379,24 @@ window.__ModuleLoader__.load({
         if (prior.stage !== 'overtime' && state.stage === 'overtime') fired = true;
         if (fired) setFlashUntil(Date.now() + FLASH_MS);
       }, [state.stage, state.remaining, schedule.remindMinutes]);
+
+      // Particles fire on a real stage change only. The first render just remembers
+      // the stage: opening the app during break/off-work must stay quiet.
+      React.useEffect(function () {
+        const prior = particleStage.current;
+        particleStage.current = state.stage;
+        if (prior === null || prior === state.stage) return;
+        // Read the saved schedule at fire time: a settings save in this same page
+        // must win even if this component's state still holds an older copy.
+        if (state.stage === 'break') fireEffects('break', state, readSchedule(), t);
+        else if (state.stage === 'overtime') fireEffects('off', state, readSchedule(), t);
+        else stopBubbles();
+      }, [state.stage]);
+
+      // Never leave a bubble layer behind when the row unmounts.
+      React.useEffect(function () {
+        return function () { stopBubbles(); };
+      }, []);
 
       return h(React.Fragment, null,
         h('style', null, CSS),
@@ -713,6 +1527,8 @@ window.__ModuleLoader__.load({
         windows: schedule.windows.map(function (window) { return { start: window.start, end: window.end }; }),
         overrides,
         remindMinutes: schedule.remindMinutes,
+        particles: { rate: schedule.particles.rate, seconds: schedule.particles.seconds },
+        effect: normalizeEffect(schedule.effect),
       };
     }
 
@@ -726,6 +1542,8 @@ window.__ModuleLoader__.load({
         windows: draft.windows,
         overrides,
         remindMinutes: draft.remindMinutes,
+        particles: normalizeParticles(draft.particles),
+        effect: normalizeEffect(draft.effect),
       };
     }
 
@@ -748,6 +1566,12 @@ window.__ModuleLoader__.load({
       }
       const remind = Number(draft.remindMinutes);
       if (!Number.isInteger(remind) || remind < 0 || remind > REMIND_MAX_MINUTES) return t('remindError');
+      const rate = Number(draft.particles && draft.particles.rate);
+      const seconds = Number(draft.particles && draft.particles.seconds);
+      if (!Number.isInteger(rate) || rate < PARTICLE_RATE_MIN || rate > PARTICLE_RATE_MAX
+        || !Number.isInteger(seconds) || seconds < PARTICLE_SECONDS_MIN || seconds > PARTICLE_SECONDS_MAX) {
+        return t('particleError');
+      }
       return '';
     }
 
@@ -783,13 +1607,16 @@ window.__ModuleLoader__.load({
       }, [feedback]);
 
       const state = computeState(schedule, now, t);
-      const today = scheduleText(schedule, new Date(now).getDay(), t);
       const dirty = JSON.stringify(draft) !== JSON.stringify(toDraft(schedule));
 
       function mutate(fn) {
         setDraft(function (current) { return fn(current); });
         if (error) setError('');
         if (feedback) setFeedback('');
+      }
+
+      function setEffect(id) {
+        mutate(function (current) { return { ...current, effect: id }; });
       }
 
       function changeWindow(index, field) {
@@ -884,18 +1711,20 @@ window.__ModuleLoader__.load({
       }
 
       const preview = h('section', { className: 'dsh-gohome-card dsh-gohome-preview' },
-        h('div', { className: 'dsh-gohome-card__head' },
-          h('span', { className: 'dsh-gohome-preview__label' }, t('today') + ' · ' + state.label),
-          h('span', { className: 'dsh-gohome-card__hint' }, today),
+        h('div', { className: 'dsh-gohome-preview__line' },
+          h('span', { className: 'dsh-gohome-preview__label' }, state.label),
+          h('span', { className: 'dsh-gohome-preview__value' }, state.value),
+          state.showMeter
+            ? h('span', { className: 'dsh-gohome-meter dsh-gohome-meter--inline', 'aria-hidden': true },
+              h('span', {
+                className: 'dsh-gohome-meter__fill',
+                style: { width: state.percent + '%', background: state.tone },
+              }))
+            : null,
+          state.showMeter
+            ? h('span', { className: 'dsh-gohome-preview__pct' }, state.percent + '%')
+            : null,
         ),
-        h('div', { className: 'dsh-gohome-preview__value' }, state.value),
-        state.showMeter
-          ? h('div', { className: 'dsh-gohome-meter' },
-            h('div', { className: 'dsh-gohome-meter__fill', style: { width: state.percent + '%' } }))
-          : null,
-        state.showMeter
-          ? h('p', { className: 'dsh-gohome-card__hint' }, t('progress') + ' ' + state.percent + '%')
-          : null,
       );
 
       const windowsCard = h('section', { className: 'dsh-gohome-card' },
@@ -1029,22 +1858,85 @@ window.__ModuleLoader__.load({
         h('p', { className: 'dsh-gohome-card__hint' }, t('remindHint')),
       );
 
+      const effectsCard = h('section', { className: 'dsh-gohome-card' },
+        h('div', { className: 'dsh-gohome-card__head' },
+          h('h3', { className: 'dsh-gohome-card__title' }, t('effectsLabel')),
+          h('button', {
+            type: 'button',
+            className: 'dsh-gohome-linkbtn',
+            onClick: function () {
+              fireEffects('off', { stage: 'overtime' }, fromDraft(draft), t);
+            },
+          }, t('fxTry')),
+        ),
+        h('div', {
+          className: 'dsh-gohome-row dsh-gohome-row--chips',
+          role: 'radiogroup',
+          'aria-label': t('effectsLabel'),
+        },
+        EFFECT_IDS.map(function (id) {
+          const on = draft.effect === id;
+          return h('button', {
+            key: id,
+            type: 'button',
+            role: 'radio',
+            'aria-checked': on ? 'true' : 'false',
+            className: 'dsh-gohome-chip' + (on ? ' dsh-gohome-chip--on' : ''),
+            onClick: function () { setEffect(id); },
+          }, t('effect' + id.charAt(0).toUpperCase() + id.slice(1)));
+        }),
+        h('span', { className: 'dsh-gohome-row__sep', 'aria-hidden': true }, '·'),
+        h('span', { className: 'dsh-gohome-card__hint' }, t('ratePrefix')),
+        h('input', {
+          className: 'dsh-gohome-num',
+          type: 'number',
+          min: PARTICLE_RATE_MIN,
+          max: PARTICLE_RATE_MAX,
+          step: 1,
+          value: draft.particles.rate,
+          'aria-label': t('particleRate'),
+          onChange: function (event) {
+            const value = event.target.value;
+            mutate(function (current) {
+              return { ...current, particles: { ...current.particles, rate: value } };
+            });
+          },
+        }),
+        h('span', { className: 'dsh-gohome-card__hint' }, t('rateUnit')),
+        h('span', { className: 'dsh-gohome-card__hint' }, t('durationPrefix')),
+        h('input', {
+          className: 'dsh-gohome-num',
+          type: 'number',
+          min: PARTICLE_SECONDS_MIN,
+          max: PARTICLE_SECONDS_MAX,
+          step: 1,
+          value: draft.particles.seconds,
+          'aria-label': t('particleSeconds'),
+          onChange: function (event) {
+            const value = event.target.value;
+            mutate(function (current) {
+              return { ...current, particles: { ...current.particles, seconds: value } };
+            });
+          },
+        }),
+        h('span', { className: 'dsh-gohome-card__hint' }, t('durationUnit')),
+        ),
+      );
+
       return h(React.Fragment, null,
         h('style', null, CSS),
         h('section', { className: 'dsh-gohome-page' },
-          h('div', null,
-            h('h2', { className: 'dsh-gohome-page__title' }, t('nav')),
-            h('p', { className: 'dsh-gohome-page__desc' }, t('settingsDesc')),
-          ),
+          h('h2', { className: 'dsh-gohome-page__title' }, t('nav')),
           preview,
           windowsCard,
           overridesCard,
           remindCard,
+          effectsCard,
           error ? h('p', { className: 'dsh-gohome-banner', id: errorId, role: 'alert' }, error) : null,
           h('div', { className: 'dsh-gohome-actions' },
             h('button', {
               type: 'button',
-              className: 'dsh-gohome-primary',
+              className: 'dsh-gohome-quiet',
               onClick: save,
               disabled: !dirty,
             }, t('save')),
@@ -1055,6 +1947,8 @@ window.__ModuleLoader__.load({
         ),
       );
     }
+
+    /** Read the current stage for the settings page hint. */
 
     const api = {
       inject: ['slots'],
@@ -1164,7 +2058,20 @@ window.__ModuleLoader__.load({
         scheduleForDay,
         toDraft,
         fromDraft,
+        draftProblem,
         ensureDictionaries,
+        particleSpecs,
+        playParticles,
+        playRibbons,
+        playBubble,
+        fireEffects,
+        normalizeEffect,
+        SettingsPage,
+        setEffectPlayer: function (name, fn) {
+          effectPlayers[name] = typeof fn === 'function'
+            ? fn
+            : { ribbon: playRibbons, bubble: playBubble, particle: playParticles }[name];
+        },
         DICTS,
         DEFAULT_SCHEDULE,
         SCHEMA_VERSION,

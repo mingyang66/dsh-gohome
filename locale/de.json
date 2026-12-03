@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-gohome",
+    "description": "Zeigt unter dem Eingabefeld einen Live-Countdown für deinen Arbeitstag: Restzeit, Tagesfortschritt, Pausen-Countdown zwischen den Zeitfenstern, Vorwarnungen (standardmäßig 30 Minuten und noch einmal 5 Minuten vor Schluss) sowie einen Überstunden-Timer nach Feierabend. Der Tag lässt sich in mehrere Zeitfenster teilen (z. B. 09:00-11:30 und 13:00-18:00), und jeder Wochentag kann eigene Zeiten haben oder als Ruhetag markiert werden. Alles unter Einstellungen > Arbeitszeiten; Änderungen gelten sofort und werden in diesem Browser gespeichert. Es wird nur die lokale Uhr gelesen, nichts gesendet."
+  }
+}

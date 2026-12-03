@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-gohome",
+    "description": "Muestra una cuenta atrás en vivo bajo el cuadro de mensaje con tu jornada: tiempo restante, progreso del día, cuenta atrás del descanso entre intervalos, avisos previos (30 minutos por defecto y otro a 5 minutos del final) y un contador de horas extra al terminar. La jornada puede dividirse en varios intervalos (por ejemplo 09:00-11:30 y 13:00-18:00), y cada día de la semana puede tener su propio horario o marcarse como libre. Se edita en Ajustes > Horario de trabajo; los cambios se aplican al instante y se guardan en este navegador. Solo lee el reloj local y no envía nada."
+  }
+}
