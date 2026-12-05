@@ -25,6 +25,7 @@ window.__ModuleLoader__.load({
     const PARTICLE_OFF = 36;
     const PARTICLE_BREAK = 12;
     const PARTICLE_TICK_MS = 180;
+    const MAX_LIVE_NODES = 200;
     const PARTICLE_RATE_MIN = 5;
     const PARTICLE_RATE_MAX = 300;
     const PARTICLE_SECONDS_MIN = 5;
@@ -57,7 +58,6 @@ window.__ModuleLoader__.load({
         overrideError: 'Each day may be overridden once',
         saveFailed: 'Could not write browser storage; this session only',
         nav: 'Work hours',
-        settingsDesc: 'Set when you work. The countdown follows these windows, so a lunch break does not count as work.',
         windowsTitle: 'Work windows',
         windowsSub: 'Mon-Fri default',
         windowsHint: 'The gaps between windows are treated as breaks.',
@@ -72,7 +72,6 @@ window.__ModuleLoader__.load({
         workDay: 'Working',
         day0: 'Sun', day1: 'Mon', day2: 'Tue', day3: 'Wed', day4: 'Thu', day5: 'Fri', day6: 'Sat',
         remindHint: '0 turns reminders off. A last pulse fires 5 minutes before the end.',
-        particlesTitle: 'Particles',
         particleRate: 'Per second',
         particleSeconds: 'Seconds',
         particleError: 'Particles: 5-300 per second, 5-120 seconds',
@@ -122,7 +121,6 @@ window.__ModuleLoader__.load({
         overrideError: '同一天只能设置一次',
         saveFailed: '未能写入浏览器存储，仅本次有效',
         nav: '上班配置',
-        settingsDesc: '设定你的工作时间。倒计时按这些时段走，午休不计入工时。',
         windowsTitle: '工作时段',
         windowsSub: '周一至周五默认',
         windowsHint: '两个时段之间的空档按午休处理。',
@@ -137,7 +135,6 @@ window.__ModuleLoader__.load({
         workDay: '上班',
         day0: '周日', day1: '周一', day2: '周二', day3: '周三', day4: '周四', day5: '周五', day6: '周六',
         remindHint: '0 表示关闭；最后 5 分钟还会再提醒一次。',
-        particlesTitle: '粒子',
         particleRate: '每秒数量',
         particleSeconds: '持续秒数',
         particleError: '粒子数量需 5–300 个/秒，时长需 5–120 秒',
@@ -187,7 +184,6 @@ window.__ModuleLoader__.load({
         overrideError: '同じ曜日は1回だけ設定できます',
         saveFailed: 'ブラウザ保存に失敗しました（今回のみ有効）',
         nav: '勤務設定',
-        settingsDesc: '勤務時間を設定します。カウントダウンはこの時間帯に従い、休憩は勤務に含みません。',
         windowsTitle: '勤務時間帯',
         windowsSub: '月〜金の既定',
         windowsHint: '時間帯の間は休憩として扱います。',
@@ -202,7 +198,6 @@ window.__ModuleLoader__.load({
         workDay: '勤務',
         day0: '日', day1: '月', day2: '火', day3: '水', day4: '木', day5: '金', day6: '土',
         remindHint: '0 で無効。終了5分前にもう一度通知します。',
-        particlesTitle: 'パーティクル',
         particleRate: '1秒あたり',
         particleSeconds: '秒数',
         particleError: 'パーティクルは 1秒 5〜300 個、5〜120 秒で指定してください',
@@ -252,7 +247,6 @@ window.__ModuleLoader__.load({
         overrideError: 'Cada día admite una excepción',
         saveFailed: 'No se pudo guardar en el navegador; solo esta sesión',
         nav: 'Horario de trabajo',
-        settingsDesc: 'Define tu horario. La cuenta atrás sigue estos intervalos; el descanso no cuenta como trabajo.',
         windowsTitle: 'Intervalos de trabajo',
         windowsSub: 'Lun-Vie por defecto',
         windowsHint: 'Los huecos entre intervalos cuentan como descanso.',
@@ -267,7 +261,6 @@ window.__ModuleLoader__.load({
         workDay: 'Trabajo',
         day0: 'Dom', day1: 'Lun', day2: 'Mar', day3: 'Mié', day4: 'Jue', day5: 'Vie', day6: 'Sáb',
         remindHint: '0 desactiva los avisos. Un último aviso 5 minutos antes del final.',
-        particlesTitle: 'Partículas',
         particleRate: 'Por segundo',
         particleSeconds: 'Segundos',
         particleError: 'Partículas: 5-300 por segundo, 5-120 segundos',
@@ -317,7 +310,6 @@ window.__ModuleLoader__.load({
         overrideError: 'Une seule exception par jour',
         saveFailed: 'Écriture impossible ; valable pour cette session',
         nav: 'Horaires de travail',
-        settingsDesc: 'Définissez vos horaires. Le compte à rebours suit ces plages ; la pause ne compte pas.',
         windowsTitle: 'Plages de travail',
         windowsSub: 'Lun-Ven par défaut',
         windowsHint: 'Les écarts entre plages sont des pauses.',
@@ -332,7 +324,6 @@ window.__ModuleLoader__.load({
         workDay: 'Travail',
         day0: 'Dim', day1: 'Lun', day2: 'Mar', day3: 'Mer', day4: 'Jeu', day5: 'Ven', day6: 'Sam',
         remindHint: '0 désactive les rappels. Un dernier rappel 5 minutes avant la fin.',
-        particlesTitle: 'Particules',
         particleRate: 'Par seconde',
         particleSeconds: 'Secondes',
         particleError: 'Particules : 5-300 par seconde, 5-120 secondes',
@@ -382,7 +373,6 @@ window.__ModuleLoader__.load({
         overrideError: 'Pro Tag nur eine Ausnahme',
         saveFailed: 'Speichern im Browser fehlgeschlagen; gilt nur für diese Sitzung',
         nav: 'Arbeitszeiten',
-        settingsDesc: 'Lege deine Arbeitszeiten fest. Der Countdown folgt diesen Fenstern; Pausen zählen nicht.',
         windowsTitle: 'Arbeitszeiten',
         windowsSub: 'Mo-Fr Standard',
         windowsHint: 'Lücken zwischen den Fenstern gelten als Pause.',
@@ -397,7 +387,6 @@ window.__ModuleLoader__.load({
         workDay: 'Arbeit',
         day0: 'So', day1: 'Mo', day2: 'Di', day3: 'Mi', day4: 'Do', day5: 'Fr', day6: 'Sa',
         remindHint: '0 schaltet Erinnerungen aus. 5 Minuten vor Ende kommt ein letzter Hinweis.',
-        particlesTitle: 'Partikel',
         particleRate: 'Pro Sekunde',
         particleSeconds: 'Sekunden',
         particleError: 'Partikel: 5-300 pro Sekunde, 5-120 Sekunden',
@@ -447,7 +436,6 @@ window.__ModuleLoader__.load({
         overrideError: 'Для одного дня — только одно исключение',
         saveFailed: 'Не удалось сохранить в браузере; действует только сейчас',
         nav: 'Рабочее время',
-        settingsDesc: 'Задайте рабочее время. Отсчёт идёт по этим интервалам, перерыв не считается работой.',
         windowsTitle: 'Рабочие интервалы',
         windowsSub: 'Пн-Пт по умолчанию',
         windowsHint: 'Промежутки между интервалами считаются перерывом.',
@@ -462,7 +450,6 @@ window.__ModuleLoader__.load({
         workDay: 'Работа',
         day0: 'Вс', day1: 'Пн', day2: 'Вт', day3: 'Ср', day4: 'Чт', day5: 'Пт', day6: 'Сб',
         remindHint: '0 отключает напоминания. Последнее — за 5 минут до конца.',
-        particlesTitle: 'Частицы',
         particleRate: 'В секунду',
         particleSeconds: 'Секунды',
         particleError: 'Частицы: 5-300 в секунду, 5-120 секунд',
@@ -512,7 +499,6 @@ window.__ModuleLoader__.load({
         overrideError: 'Cada dia aceita uma exceção',
         saveFailed: 'Falha ao gravar no navegador; vale só nesta sessão',
         nav: 'Horário de trabalho',
-        settingsDesc: 'Defina seu horário. A contagem segue estes intervalos; o intervalo não conta como trabalho.',
         windowsTitle: 'Intervalos de trabalho',
         windowsSub: 'Seg-Sex padrão',
         windowsHint: 'Os vãos entre intervalos são tratados como intervalo.',
@@ -527,7 +513,6 @@ window.__ModuleLoader__.load({
         workDay: 'Trabalho',
         day0: 'Dom', day1: 'Seg', day2: 'Ter', day3: 'Qua', day4: 'Qui', day5: 'Sex', day6: 'Sáb',
         remindHint: '0 desliga os avisos. Um último aviso 5 minutos antes do fim.',
-        particlesTitle: 'Partículas',
         particleRate: 'Por segundo',
         particleSeconds: 'Segundos',
         particleError: 'Partículas: 5-300 por segundo, 5-120 segundos',
@@ -703,6 +688,20 @@ window.__ModuleLoader__.load({
       '.dsh-gohome-hint{margin:0;font-size:12px;line-height:18px;',
       'color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
       '@media (max-width:520px){.dsh-gohome-time{width:96px}.dsh-gohome-card{padding:12px}}',
+      '.dsh-gohome-fx-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483001}',
+      '.dsh-gohome-fx-dot{position:absolute;bottom:-14px;border-radius:999px;opacity:0;will-change:transform,opacity}',
+      '.dsh-gohome-fx-ribbon{position:absolute;top:-20px;border-radius:2px;opacity:0;will-change:transform,opacity}',
+      '.dsh-gohome-fx-bubble{position:absolute;border-radius:50%;clip-path:circle(50%);opacity:0;will-change:transform,opacity;',
+      'display:block;box-sizing:border-box;aspect-ratio:1/1;overflow:hidden;',
+      'border:0.5px solid color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 22%, transparent);',
+      'background:radial-gradient(circle at 32% 30%,',
+      'color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 12%, transparent),',
+      'color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 4%, transparent) 62%, transparent 70%)}',
+      '.dsh-gohome-fx-pill{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);',
+      'padding:8px 14px;border-radius:999px;white-space:nowrap;background:var(--dsw-alias-bg-layer-1,#fff);',
+      'border:0.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.12));',
+      'box-shadow:0 8px 24px rgba(0,0,0,.12);color:var(--dsw-alias-label-primary,#111);',
+      'font-size:13px;line-height:18px;opacity:0}',
       '.dsh-gohome-pop{position:fixed;pointer-events:auto;min-width:236px;max-width:320px;padding:12px 14px;',
       'border-radius:12px;background:var(--dsw-alias-bg-layer-1);',
       'border:0.5px solid var(--dsw-alias-border-l2);',
@@ -923,9 +922,33 @@ window.__ModuleLoader__.load({
       return schedule;
     }
 
+    /** One shared 1-second ticker for every component that needs the clock. */
+    const secondListeners = new Set();
+    let secondTimer = 0;
+
+    function subscribeSecond(notify) {
+      secondListeners.add(notify);
+      if (!secondTimer) {
+        secondTimer = window.setInterval(function () {
+          const stamp = Date.now();
+          secondListeners.forEach(function (fn) { fn(stamp); });
+        }, 1000);
+      }
+      return function () {
+        secondListeners.delete(notify);
+        if (!secondListeners.size && secondTimer) {
+          window.clearInterval(secondTimer);
+          secondTimer = 0;
+        }
+      };
+    }
+
     function useNow(intervalMs) {
       const [now, setNow] = React.useState(function () { return Date.now(); });
       React.useEffect(function () {
+        if (intervalMs === 1000) {
+          return subscribeSecond(function (stamp) { setNow(stamp); });
+        }
         const id = window.setInterval(function () { setNow(Date.now()); }, intervalMs);
         return function () { window.clearInterval(id); };
       }, [intervalMs]);
@@ -1075,7 +1098,7 @@ window.__ModuleLoader__.load({
       const total = Math.max(PARTICLE_SECONDS_MIN, seconds) * 1000;
       const perTick = Math.max(1, Math.round((rate * PARTICLE_TICK_MS) / 1000));
       const layer = document.createElement('div');
-      layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483000';
+      layer.className = 'dsh-gohome-fx-layer';
       document.body.appendChild(layer);
 
       const specs = particleSpecs(kind);
@@ -1083,15 +1106,20 @@ window.__ModuleLoader__.load({
       const viewportWidth = window.innerWidth || 1200;
       let cursor = 0;
       let pending = 0;
+      let alive = 0;
       let stopped = false;
 
       function spawn() {
+        if (alive >= MAX_LIVE_NODES) return;
         const spec = specs[cursor % specs.length];
         cursor += 1;
+        alive += 1;
         const dot = document.createElement('span');
-        dot.style.cssText = 'position:absolute;left:' + spec.left + '%;bottom:-14px;width:' + spec.size
-          + 'px;height:' + spec.size + 'px;border-radius:999px;background:' + spec.color
-          + ';opacity:0;will-change:transform,opacity';
+        dot.className = 'dsh-gohome-fx-dot';
+        dot.style.left = spec.left + '%';
+        dot.style.width = spec.size + 'px';
+        dot.style.height = spec.size + 'px';
+        dot.style.background = spec.color;
         layer.appendChild(dot);
         if (typeof dot.animate === 'function') {
           pending += 1;
@@ -1109,11 +1137,16 @@ window.__ModuleLoader__.load({
           });
           animation.onfinish = function () {
             pending -= 1;
+            alive -= 1;
             if (dot.parentNode) dot.parentNode.removeChild(dot);
             if (stopped && pending === 0 && layer.parentNode) layer.parentNode.removeChild(layer);
           };
         } else {
           dot.style.opacity = '1';
+          window.setTimeout(function () {
+            alive -= 1;
+            if (dot.parentNode) dot.parentNode.removeChild(dot);
+          }, 1800);
           window.setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 1500);
         }
       }
@@ -1148,7 +1181,7 @@ window.__ModuleLoader__.load({
       const total = Math.max(PARTICLE_SECONDS_MIN, seconds) * 1000;
       const perTick = Math.max(1, Math.round((rate * PARTICLE_TICK_MS) / 1000));
       const layer = document.createElement('div');
-      layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483000';
+      layer.className = 'dsh-gohome-fx-layer';
       document.body.appendChild(layer);
 
       const palette = [
@@ -1159,17 +1192,22 @@ window.__ModuleLoader__.load({
       ];
       let cursor = 0;
       let pending = 0;
+      let alive = 0;
       let stopped = false;
 
       function spawn() {
+        if (alive >= MAX_LIVE_NODES) return;
         const index = cursor;
         cursor += 1;
+        alive += 1;
         const width = 6 + (index % 3) * 2;
         const drift = ((index * 53) % 80) - 40;
         const ribbon = document.createElement('span');
-        ribbon.style.cssText = 'position:absolute;top:-20px;left:' + ((index * 37) % 100) + '%;'
-          + 'width:' + width + 'px;height:' + width * 2 + 'px;border-radius:2px;opacity:0;'
-          + 'background:' + palette[index % palette.length] + ';will-change:transform,opacity';
+        ribbon.className = 'dsh-gohome-fx-ribbon';
+        ribbon.style.left = ((index * 37) % 100) + '%';
+        ribbon.style.width = width + 'px';
+        ribbon.style.height = width * 2 + 'px';
+        ribbon.style.background = palette[index % palette.length];
         layer.appendChild(ribbon);
         if (typeof ribbon.animate === 'function') {
           pending += 1;
@@ -1185,11 +1223,16 @@ window.__ModuleLoader__.load({
           });
           animation.onfinish = function () {
             pending -= 1;
+            alive -= 1;
             if (ribbon.parentNode) ribbon.parentNode.removeChild(ribbon);
             if (stopped && pending === 0 && layer.parentNode) layer.parentNode.removeChild(layer);
           };
         } else {
           ribbon.style.opacity = '1';
+          window.setTimeout(function () {
+            alive -= 1;
+            if (ribbon.parentNode) ribbon.parentNode.removeChild(ribbon);
+          }, 2200);
         }
       }
 
@@ -1234,17 +1277,12 @@ window.__ModuleLoader__.load({
       stopBubbles();
 
       const layer = document.createElement('div');
-      layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483001';
+      layer.className = 'dsh-gohome-fx-layer';
       document.body.appendChild(layer);
 
       const pill = document.createElement('div');
+      pill.className = 'dsh-gohome-fx-pill';
       pill.textContent = text;
-      pill.style.cssText = 'position:absolute;left:50%;bottom:112px;transform:translateX(-50%);'
-        + 'padding:8px 14px;border-radius:999px;white-space:nowrap;'
-        + 'background:var(--dsw-alias-bg-layer-1,#fff);'
-        + 'border:0.5px solid var(--dsw-alias-border-l2,rgba(0,0,0,.12));'
-        + 'box-shadow:0 8px 24px rgba(0,0,0,.12);color:var(--dsw-alias-label-primary,#111);'
-        + 'font-size:13px;line-height:18px;opacity:0';
       layer.appendChild(pill);
       if (typeof pill.animate === 'function') {
         pill.animate([
@@ -1259,6 +1297,7 @@ window.__ModuleLoader__.load({
       }, 3000);
 
       let cursor = 0;
+      let alive = 0;
 
       /** Deterministic pseudo-random so positions scatter instead of forming stripes. */
       function noise(seed) {
@@ -1267,8 +1306,10 @@ window.__ModuleLoader__.load({
       }
 
       function spawn() {
+        if (alive >= MAX_LIVE_NODES) return;
         const index = cursor;
         cursor += 1;
+        alive += 1;
         const size = 24 + Math.round(noise(index + 3) * 44);
         const left = noise(index + 1) * 100;
         // Spread over the whole height so the screen fills up, not just the bottom.
@@ -1276,13 +1317,13 @@ window.__ModuleLoader__.load({
         const drift = (noise(index + 11) - 0.5) * 90;
         const rise = 8 + noise(index + 13) * 22;
         const bubble = document.createElement('span');
-        bubble.style.cssText = 'position:absolute;left:' + left + '%;bottom:' + bottom + '%;'
-          + 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;opacity:0;'
-          + 'background:radial-gradient(circle at 32% 30%, '
-          + 'color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 12%, transparent), '
-          + 'color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 4%, transparent) 62%, transparent 70%);'
-          + 'border:0.5px solid color-mix(in srgb, var(--dsw-alias-label-primary,#8a8f98) 22%, transparent);'
-          + 'will-change:transform,opacity';
+        bubble.className = 'dsh-gohome-fx-bubble';
+        bubble.style.left = left + '%';
+        bubble.style.bottom = bottom + '%';
+        bubble.style.width = size + 'px';
+        bubble.style.height = size + 'px';
+        bubble.style.borderRadius = '50%';
+        bubble.style.clipPath = 'circle(50%)';
         layer.appendChild(bubble);
         if (typeof bubble.animate === 'function') {
           const animation = bubble.animate([
@@ -1296,10 +1337,15 @@ window.__ModuleLoader__.load({
             fill: 'forwards',
           });
           animation.onfinish = function () {
+            alive -= 1;
             if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
           };
         } else {
           bubble.style.opacity = '0.85';
+          window.setTimeout(function () {
+            alive -= 1;
+            if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+          }, 2600);
         }
       }
 

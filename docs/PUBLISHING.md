@@ -4,7 +4,7 @@
 
 - 仓库：https://github.com/mingyang66/dsh-gohome
 - 市场列表来源：https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
-- 当前版本：`1.1.5`
+- 当前版本：`1.1.6`
 
 ---
 
@@ -110,6 +110,8 @@ https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
 | `description` | 否 | 字符串或 `{zh,en}` |
 | `screenshots` | 否 | 最多 6 张 https 图片 |
 | `tarball` | 否 | GitHub Release 预构建包固定地址，优先于源码 |
+
+> **YAML 引号**：条目文件是 YAML，`description` 里出现 `: `（冒号+空格）、`#`、`{`、`[` 等字符时必须整体加单引号，例如 `en: 'Choose an effect: ribbons, bubbles or particles.'`；内部单引号写成两个（`''`）。否则 CI 会报 `invalid YAML — bad indentation of a mapping entry`。
 
 ### 3.3 提 PR
 
