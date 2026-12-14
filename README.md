@@ -1,6 +1,6 @@
 # dsh-gohome 下班倒计时
 
-> 当前版本 **1.1.6** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
+> 当前版本 **1.1.7** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
 
 在 DeepSeek Harness 消息输入框下方的 dock 区域显示一行实时倒计时，按你设置的工作时段计算（默认 `09:00–11:30` + `13:00–18:00`，可增减时段，也可按周几单独设置）。
 

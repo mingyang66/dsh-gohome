@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.7 — 2026-12-14
+
+- 适配 DSH 0.3.0：`engines.dsh` 从 `>=0.2.2-rc.5 <0.3.0-0` 改为 `^0.2.2-rc.5 || ^0.3.0-rc.1`，此前 0.3.0-rc.1 会被版本检查拒绝、整个 bundle 被跳过
+- 说明：单写 `<0.4.0-0` 上界无效——npm semver 只让与范围同号的预发布参与匹配，`0.3.0-rc.1` 需要显式的 `^0.3.0-rc.1` 比较符
+- 已在 0.3.0-rc.1 实测三个槽位注册正常：`conversation.composer.dock`、`shell.overlay`、`settings.section`
+
 ## 1.1.6 — 2026-12-05
 
 - 特效渲染改用 CSS 类（`dsh-gohome-fx-layer` / `-dot` / `-ribbon` / `-bubble` / `-pill`），不再为每个节点拼接内联 `cssText`，减少样式解析开销
