@@ -20,6 +20,15 @@ test('manifest is a DSH bundle with a web client half', () => {
   assert.equal(pkg.exports['./icon'], './icon.svg');
 });
 
+test('declares compatibility with DSH 0.2, 0.3 and 0.4 releases', () => {
+  const range = pkg.engines && pkg.engines.dsh;
+  assert.equal(typeof range, 'string');
+  for (const target of ['^0.2.2-rc.5', '^0.3.0-rc.1', '^0.4.0-alpha.1']) {
+    assert.ok(range.split('||').map((part) => part.trim()).includes(target), `engines.dsh must include ${target}`);
+  }
+  assert.match(read('README.md'), /0\.4\.0-alpha\.1/);
+});
+
 test('patch inserts the row this package provides', () => {
   const patch = read('cordis.patch.yml');
   assert.match(patch, /id: dsh-gohome/);

@@ -1,6 +1,6 @@
 {
   "name": "dsh-gohome",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "type": "module",
   "description": "Workday countdown below the message composer for DeepSeek Harness.",
   "license": "MIT",
@@ -23,7 +23,7 @@
     "url": "https://github.com/mingyang66/dsh-gohome/issues"
   },
   "engines": {
-    "dsh": "^0.2.2-rc.5 || ^0.3.0-rc.1"
+    "dsh": "^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.4.0-alpha.1"
   },
   "scripts": {
     "test": "node --test"
@@ -51,7 +51,9 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.2.2-rc.5": "compatible"
+        "0.2.2-rc.5": "compatible",
+        "0.3.0-rc.1": "compatible",
+        "0.4.0-alpha.1": "compatible"
       }
     },
     "client": {
