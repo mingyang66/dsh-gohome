@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.9 — 2026-12-30
+
+- 补充 DSH 0.4.1-alpha.1 兼容性记录：`dsh.compatibility.dshReleases` 增加 `0.4.1-alpha.1: compatible`；`engines.dsh` 的 `^0.4.0-alpha.1` 在 DSH 的 `includePrerelease` 语义下已覆盖 0.4.1 预发布，无需改动
+- 已核对从 0.4.0-alpha.1 到 0.4.1-alpha.1 的升级指南：本插件使用的 Client slot、locale 服务与 `ctx.effect` 未受影响
+- 文档同步：README / PUBLISHING 的当前版本号、测试数量与兼容版本说明更新到 1.1.9
+
 ## 1.1.8 — 2026-12-24
 
 - 适配 DSH 0.4.0-alpha.1：`engines.dsh` 增加 `^0.4.0-alpha.1`，此前 0.4.0 系列会被版本检查拒绝、整个 bundle 被跳过

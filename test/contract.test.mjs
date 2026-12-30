@@ -27,6 +27,8 @@ test('declares compatibility with DSH 0.2, 0.3 and 0.4 releases', () => {
     assert.ok(range.split('||').map((part) => part.trim()).includes(target), `engines.dsh must include ${target}`);
   }
   assert.match(read('README.md'), /0\.4\.0-alpha\.1/);
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.1-alpha.1'], 'compatible');
+  assert.match(read('README.md'), /0\.4\.1-alpha\.1/);
 });
 
 test('patch inserts the row this package provides', () => {

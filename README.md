@@ -1,6 +1,6 @@
 # dsh-gohome 下班倒计时
 
-> 当前版本 **1.1.8** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
+> 当前版本 **1.1.9** · [更新日志](CHANGELOG.md) · [发布流程](docs/PUBLISHING.md)
 
 在 DeepSeek Harness 消息输入框下方的 dock 区域显示一行实时倒计时，按你设置的工作时段计算（默认 `09:00–11:30` + `13:00–18:00`，可增减时段，也可按周几单独设置）。
 
@@ -65,14 +65,14 @@
 | `icon.svg` | 插件图标 |
 | `CHANGELOG.md` | 版本变化 |
 | `docs/PUBLISHING.md` | 发布、收录、排错手册 |
-| `test/contract.test.mjs` | 包契约测试（7 项） |
-| `test/logic.test.mjs` | 时段/按天/提醒逻辑测试（13 项） |
+| `test/contract.test.mjs` | 包契约测试（8 项） |
+| `test/logic.test.mjs` | 时段/按天/提醒逻辑测试（23 项） |
 
 ## English
 
 `dsh-gohome` shows a live workday countdown below the message composer. A workday can be split into several windows (for example 09:00-11:30 and 13:00-18:00) and any weekday can have its own hours or be marked as a rest day. The row shows the time left, a break countdown between windows, an ahead-reminder pulse N minutes before the end (30 by default) plus a final 5-minute pulse, and an overtime timer (`+HH:MM:SS`) after the last window ends. Clicking the row opens a small upward panel (same style as the host's cache-hit popover) with the end time, today's progress, the window split, the break range and the total workload; click outside or press `Esc` to close. Open the Settings entry (「上班配置」 / "Work hours") to edit windows, per-day overrides and the reminder, or reset to defaults. Settings live in `localStorage`; the plugin has no dependencies, no build step, and makes no network requests.
 
-Current release: **1.1.3** — see [CHANGELOG](CHANGELOG.md).
+Current release: **1.1.9** — see [CHANGELOG](CHANGELOG.md).
 
 ### Install
 
@@ -86,7 +86,7 @@ or through DSH itself:
 plugin_manager → install_bundle → target: dsh-gohome
 ```
 
-Refresh the page afterwards. Requires DeepSeek Harness `^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`.
+Refresh the page afterwards. Requires DeepSeek Harness `^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.4.0-alpha.1` (verified on 0.4.1-alpha.1).
 
 ### From source
 

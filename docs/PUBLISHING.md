@@ -4,7 +4,7 @@
 
 - 仓库：https://github.com/mingyang66/dsh-gohome
 - 市场列表来源：https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
-- 当前版本：`1.1.8`
+- 当前版本：`1.1.9`
 
 ---
 
@@ -37,14 +37,14 @@
 3. `files` 覆盖运行所需文件；`private` 不能为 `true`
 4. `locale/{zh,en}.json` 里有 `meta.title`、`meta.description`（插件管理器和详情页都读它）
 5. `icon.svg`（≤256 KiB）
-6. `engines.dsh` 写在实测过的范围：`>=0.2.2-rc.5 <0.3.0-0`
+6. `engines.dsh` 写在实测过的范围：`^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`
 7. 零构建步骤（本插件无 `prepare`/`postinstall`，市场安装不会触发构建审批）
 
 自检命令：
 
 ```powershell
 cd C:\Users\Administrator\Documents\deepseek-harness\default-workspace\dsh-gohome
-node test/contract.test.mjs      # 7 项契约测试
+node test/contract.test.mjs      # 8 项契约测试
 npm pack --dry-run               # 期望 11 个文件（含 docs）、约 15 kB
 ```
 
@@ -123,8 +123,8 @@ https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
 Adds dsh-gohome, a lightweight workday countdown for the DeepSeek Harness composer dock.
 
 - Shows time left until the configured end time, today's progress, a "wrapping up" state for the last 30 minutes, and an off-work timer afterwards.
-- Hours are editable in place (click the row) and on a settings page; settings persist in `localStorage`.
-- Zero dependencies, no build step, no network requests. Verified on DSH 0.2.2-rc.5.
+- Hours are configurable on a settings page; settings persist in `localStorage`.
+- Zero dependencies, no build step, no network requests. Verified on DSH 0.4.1-alpha.1.
 - Repo: https://github.com/mingyang66/dsh-gohome (MIT)
 ```
 
